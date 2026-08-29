@@ -57,9 +57,9 @@ If implementation details conflict with product requirements, do not silently ch
 ```text
 Project Setup:       ✅ Phase 1 Completed
 Frontend:            ✅ Phase 2 Completed (React + Router + Views)
-Backend:             ✅ Initialized (Express)
-Database:            ✅ Configured (MongoDB / Mongoose)
-Authentication:      ⏳ Pending Phase 3 Backend APIs
+Backend:             ✅ Phase 3 Completed (Express + JWT + Mongoose)
+Database:            ✅ Phase 3 Completed (User & Complaint Schemas)
+Authentication:      ✅ Phase 3 Completed (JWT Auth APIs & Middleware)
 AI Service:          ✅ Initialized (FastAPI)
 GIS:                 ⏳ Pending Phase 5
 Authority Portal:    ⏳ Pending Phase 6
@@ -73,12 +73,12 @@ SIH Demo:            ⏳ Pending Phase 9
 ### Current Phase
 
 ```text
-PHASE 2 — Frontend Foundation (COMPLETED)
+PHASE 3 — Backend & Database (COMPLETED)
 ```
 
 ### Current Objective
 
-Hand off to Phase 3 — Backend & Database.
+Hand off to Phase 4 — AI Service.
 
 ---
 
@@ -1090,59 +1090,58 @@ Update this section whenever a known issue is discovered.
 # 37. Current Implementation Notes
 
 ```text
-Phase 2 — Frontend Foundation is complete.
+Phase 3 — Backend & Database is complete.
 
-- React SPA routing configured via react-router-dom in frontend/src/routes/AppRoutes.jsx:
-  * / -> redirects to /dashboard
-  * /login -> Authentication UI page
-  * /dashboard -> Citizen Dashboard
-  * /report -> Issue Report form
-  * /complaints -> Complaint list & status view
-- Shared Layout & Components:
-  * Navbar.jsx (header & route indicators)
-  * Footer.jsx (platform & SIH PS 18 metadata)
-  * MainLayout.jsx (reusable container layout)
-- Pages implemented:
-  * LoginPage.jsx (Form input, validation, loading, error alerts, mock navigation)
-  * DashboardPage.jsx (Metrics, recent activity table, quick pothole report action)
-  * ReportIssuePage.jsx (Category selector, description, image upload dropzone, simulated GPS capture placeholder)
-  * ComplaintsPage.jsx (Filterable complaint records, priority badges, assigned departments)
+- Mongoose Schemas created:
+  * User.js (name, email, passwordHash, role: citizen/authority/admin)
+  * Complaint.js (complaintId, citizen, category, description, image, location, status, priority, assignedDepartment)
+- Authentication APIs & Middleware:
+  * POST /api/auth/register (bcryptjs hashing, default 'citizen' role)
+  * POST /api/auth/login (credential validation, JWT token return)
+  * GET /api/auth/me (authenticated profile endpoint)
+  * requireAuth middleware (JWT Bearer token verification)
+  * requireRole middleware (role-based access control)
+- Complaint APIs:
+  * POST /api/complaints (creates complaint with unique CIV ticket ID)
+  * GET /api/complaints (citizens receive ONLY their own complaints)
+  * GET /api/complaints/:id (access control restricts viewing to owner or authority/admin)
+- Centralized Error Handling:
+  * error.middleware.js formats responses as { success: false, error: { message: "..." } }
 ```
 
 ---
 
-# 38. Definition of Done for Phase 2
+# 38. Definition of Done for Phase 3
 
-Phase 2 status:
+Phase 3 status:
 
-* [x] React routing established
-* [x] Shared layout (Navbar, Footer, MainLayout) created
-* [x] Authentication UI created
-* [x] Citizen Dashboard created
-* [x] Report Issue UI form created
-* [x] Complaints UI list/table created
-* [x] Responsive styling & design system integrated
-* [x] Frontend builds cleanly (`npm run build`)
-* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_2.md updated
+* [x] Mongoose User and Complaint models created
+* [x] Password hashing with bcryptjs implemented
+* [x] JWT authentication (register, login, me) implemented
+* [x] Role-based middleware (requireAuth, requireRole) implemented
+* [x] Complaint APIs (POST /api/complaints, GET /api/complaints, GET /api/complaints/:id) implemented
+* [x] Citizen data isolation and authorization checks enforced
+* [x] Centralized error middleware implemented
+* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_3.md updated
 
 ---
 
 # 39. Current Next Task
 
 ```text
-PHASE 3 — BACKEND & DATABASE
+PHASE 4 — AI SERVICE
 ```
 
 Primary objective:
 
 ```text
-Build Express User and Complaint Mongoose schemas
+Build FastAPI classification endpoint
 +
-Implement Authentication APIs (Register/Login)
+Implement confidence calculation format
 +
-Implement Complaint CRUD APIs
+Implement priority engine interface
 +
-Establish MongoDB connection & API validation
+Implement duplicate detection interface
 ```
 
 Do not implement the complete CivicAI application during this phase.

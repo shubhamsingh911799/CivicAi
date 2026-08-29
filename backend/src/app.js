@@ -1,6 +1,9 @@
 const express = require('express');
 const cors = require('cors');
 const healthRoutes = require('./routes/health.routes');
+const authRoutes = require('./routes/auth.routes');
+const complaintRoutes = require('./routes/complaint.routes');
+const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
 
@@ -11,13 +14,20 @@ app.use(express.json());
 // Routes
 app.use('/', healthRoutes);
 app.use('/api', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/complaints', complaintRoutes);
 
 // Fallback 404 Handler
-app.use((req, res) => {
+app.use((req, res, next) => {
   res.status(404).json({
-    error: 'Route not found',
-    path: req.originalUrl
+    success: false,
+    error: {
+      message: `Route not found: ${req.originalUrl}`
+    }
   });
 });
+
+// Centralized Error Handler
+app.use(errorHandler);
 
 module.exports = app;
