@@ -1,0 +1,230 @@
+# CivicAI — Smart Civic Issue Reporting & Resolution Platform
+
+> **SIH Problem Statement PS 18** — Smart Civic Issue Reporting Platform (Theme: Smart Governance)
+
+CivicAI is an AI-powered platform designed to streamline civic complaint management. Citizens can report infrastructure issues (such as potholes, streetlights, garbage, water leakage) with photos, descriptions, and GPS locations. The system automatically classifies issues using AI, assigns priority scores, detects duplicates, routes complaints to responsible municipal departments, monitors SLAs, and enables escalation when necessary.
+
+---
+
+## 🏛️ System Architecture
+
+```text
+CivicAI System Architecture (Phase 1 Baseline)
+
+┌─────────────────────────────────────────────────────────────┐
+│                      React Frontend                         │
+│                    (Port 5173 / Vite)                       │
+└──────────────┬──────────────────────────────┬───────────────┘
+               │                              │
+               ▼                              ▼
+┌──────────────────────────────┐  ┌───────────────────────────┐
+│     Node.js + Express        │  │     Python + FastAPI      │
+│      Backend Service         │  │       AI Service          │
+│        (Port 5000)           │  │       (Port 8000)         │
+└──────────────┬───────────────┘  └───────────────────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│        MongoDB Database      │
+│         (Port 27017)         │
+└──────────────────────────────┘
+```
+
+---
+
+## 📁 Repository Structure
+
+```text
+civic-ai/
+│
+├── frontend/                 # React frontend application (Vite template)
+│   ├── src/                  # App components, pages, services, styling
+│   ├── index.html
+│   ├── package.json
+│   └── .env.example
+│
+├── backend/                  # Node.js + Express REST API backend service
+│   ├── src/
+│   │   ├── config/           # MongoDB configuration (mongoose)
+│   │   ├── controllers/      # Route controllers (health check)
+│   │   ├── routes/           # Express route definitions
+│   │   ├── app.js            # Express app middleware setup
+│   │   └── server.js         # Backend server entrypoint
+│   ├── package.json
+│   └── .env.example
+│
+├── ai-service/               # Python + FastAPI microservice
+│   ├── app/
+│   │   └── api/              # FastAPI endpoints (health check)
+│   ├── main.py               # Uvicorn entrypoint
+│   ├── requirements.txt      # Python dependencies
+│   └── .env.example
+│
+├── docs/                     # Project documentation & handoffs
+│   ├── SIH_CivicAI_Master_Spec.md
+│   └── HANDOFF_PHASE_1.md
+│
+├── .env.example              # Root environment blueprint
+├── .gitignore                # Global git ignore configuration
+├── PROJECT_CONTEXT.md        # Single source of truth for development context
+└── README.md                 # Project documentation
+```
+
+---
+
+## ⚙️ Service Ports & Defaults
+
+| Service | Port | Base URL / Health Endpoint | Technology |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | `5173` | `http://localhost:5173` | React, Vite |
+| **Backend API** | `5000` | `http://localhost:5000/health` | Node.js, Express |
+| **AI Microservice** | `8000` | `http://localhost:8000/health` | Python, FastAPI |
+| **Database** | `27017` | `mongodb://localhost:27017/civic_ai` | MongoDB |
+
+---
+
+## 🚀 Quick Start / Local Setup
+
+### Prerequisites
+
+Ensure you have the following installed on your machine:
+- **Node.js**: v18.0.0+ (Tested with v24.19.0)
+- **npm**: v9.0.0+ (Tested with v11.17.0)
+- **Python**: v3.10+ (Tested with v3.14.7)
+- **Git**: v2.0.0+
+- **MongoDB**: Local MongoDB instance or MongoDB Atlas cluster (Optional for Phase 1 health endpoints)
+
+---
+
+### 1. Repository Setup
+
+```bash
+git clone <repository-url>
+cd civic-ai
+```
+
+---
+
+### 2. Environment Configuration
+
+Copy the example environment files for each service:
+
+```bash
+# Root
+cp .env.example .env
+
+# Frontend
+cp frontend/.env.example frontend/.env
+
+# Backend
+cp backend/.env.example backend/.env
+
+# AI Service
+cp ai-service/.env.example ai-service/.env
+```
+
+---
+
+### 3. Frontend Service Setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend will run at `http://localhost:5173`.
+
+---
+
+### 4. Backend Service Setup
+
+```bash
+cd backend
+npm install
+npm start
+# or npm run dev for auto-reload
+```
+
+Backend will run at `http://localhost:5000`.
+
+---
+
+### 5. AI Microservice Setup
+
+```bash
+cd ai-service
+
+# (Optional) Create virtual environment
+python -m venv venv
+# On Windows:
+venv\Scripts\activate
+# On Linux/macOS:
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Start FastAPI server
+python main.py
+# or: python -m uvicorn main:app --port 8000 --reload
+```
+
+AI Service will run at `http://localhost:8000`.
+
+---
+
+## 🔍 Verification & Health Checks
+
+Verify that all microservices are operating normally:
+
+### Backend Health Check
+```bash
+curl http://localhost:5000/health
+```
+**Expected Response (200 OK):**
+```json
+{
+  "status": "ok",
+  "service": "backend",
+  "timestamp": "2026-08-30T01:00:00.000Z",
+  "uptimeSeconds": 15,
+  "database": {
+    "status": "disconnected",
+    "configuredUri": "set"
+  },
+  "environment": "development"
+}
+```
+
+### AI Microservice Health Check
+```bash
+curl http://localhost:8000/health
+```
+**Expected Response (200 OK):**
+```json
+{
+  "status": "ok",
+  "service": "ai-service",
+  "timestamp": "2026-08-30T01:00:00.000Z",
+  "modules": {
+    "classification": "mock_ready",
+    "priority": "mock_ready",
+    "duplicate_detection": "mock_ready"
+  }
+}
+```
+
+---
+
+## 📋 Development Phases Status
+
+- [x] **Phase 1 — Architecture & Project Setup** (Completed)
+- [ ] **Phase 2 — Frontend Foundation** (Pending)
+- [ ] **Phase 3 — Backend & Database** (Pending)
+- [ ] **Phase 4 — AI Service Integration** (Pending)
+- [ ] **Phase 5 — GIS & OpenStreetMap Foundation** (Pending)
+- [ ] **Phase 6 — Authority Portal** (Pending)
+- [ ] **Phase 7 — Admin Portal** (Pending)
+- [ ] **Phase 8 — End-to-End System Integration** (Pending)
+- [ ] **Phase 9 — Testing & SIH Demo Preparation** (Pending)
