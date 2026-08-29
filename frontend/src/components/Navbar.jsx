@@ -45,6 +45,14 @@ const Navbar = () => {
             </li>
             <li>
               <NavLink 
+                to="/admin" 
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
+                Admin Control
+              </NavLink>
+            </li>
+            <li>
+              <NavLink 
                 to="/login" 
                 className={({ isActive }) => `nav-link nav-cta ${isActive ? 'active' : ''}`}
               >

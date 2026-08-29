@@ -7,6 +7,8 @@ import ReportIssuePage from '../pages/ReportIssuePage';
 import ComplaintsPage from '../pages/ComplaintsPage';
 import AuthorityDashboardPage from '../pages/AuthorityDashboardPage';
 import AuthorityComplaintDetailsPage from '../pages/AuthorityComplaintDetailsPage';
+import AdminDashboardPage from '../pages/AdminDashboardPage';
+import AdminComplaintDetailsPage from '../pages/AdminComplaintDetailsPage';
 
 const AppRoutes = () => {
   return (
@@ -22,6 +24,11 @@ const AppRoutes = () => {
         <Route path="/authority" element={<AuthorityDashboardPage />} />
         <Route path="/authority/dashboard" element={<AuthorityDashboardPage />} />
         <Route path="/authority/complaints/:id" element={<AuthorityComplaintDetailsPage />} />
+
+        {/* Phase 7 Admin Portal Routes */}
+        <Route path="/admin" element={<AdminDashboardPage />} />
+        <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+        <Route path="/admin/complaints/:id" element={<AdminComplaintDetailsPage />} />
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>

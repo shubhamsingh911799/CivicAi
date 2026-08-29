@@ -63,7 +63,7 @@ Authentication:      ✅ Phase 3 Completed (JWT Auth APIs & Middleware)
 AI Service:          ✅ Phase 4 Completed (FastAPI /api/v1/ Inference)
 GIS:                 ✅ Phase 5 Completed (OpenStreetMap + Leaflet + Hotspots)
 Authority Portal:    ✅ Phase 6 Completed (Assigned Complaints + Workflows)
-Admin Portal:        ⏳ Pending Phase 7
+Admin Portal:        ✅ Phase 7 Completed (Global Control Center + Operational Analytics)
 Notifications:       ⏳ Pending Phase 8
 Integration:         ⏳ Pending Phase 8
 Testing:             ⏳ Pending Phase 9
@@ -73,12 +73,12 @@ SIH Demo:            ⏳ Pending Phase 9
 ### Current Phase
 
 ```text
-PHASE 6 — Authority Portal (COMPLETED)
+PHASE 7 — Admin Portal (COMPLETED)
 ```
 
 ### Current Objective
 
-Hand off to Phase 7 — Admin Portal.
+Hand off to Phase 8 — Integration.
 
 ---
 
@@ -1090,52 +1090,52 @@ Update this section whenever a known issue is discovered.
 # 37. Current Implementation Notes
 
 ```text
-Phase 6 — Authority Portal is complete.
+Phase 7 — Admin Portal is complete.
 
-- Authority APIs (backend/src/controllers/complaint.controller.js & backend/src/routes/complaint.routes.js):
-  * GET /api/complaints/assigned -> Retrieves complaints assigned to authority's department (department data isolation enforced).
-  * PATCH /api/complaints/:id/accept -> Accepts complaint (status submitted -> in_progress).
-  * PATCH /api/complaints/:id/resolve -> Resolves complaint with description, recording resolution metadata (resolvedAt, resolvedBy).
-- Schema Enhancements:
-  * User.js: Added department string field for authority role assignment.
-  * Complaint.js: Added resolution sub-document ({ description, resolvedAt, resolvedBy }).
-- Authority Frontend UI:
-  * AuthorityDashboardPage.jsx: Department summary counters (Total Assigned, Submitted, In Progress, Resolved) and actionable complaints table.
-  * AuthorityComplaintDetailsPage.jsx: Issue details view with MapView.jsx, status timeline, and inline resolution modal.
-  * Routes: Mounted /authority, /authority/dashboard, /authority/complaints/:id in AppRoutes.jsx.
+- Admin APIs (backend/src/controllers/admin.controller.js & backend/src/routes/admin.routes.js):
+  * GET /api/admin/dashboard -> Server-side aggregation calculating system operational analytics (totals, byCategory, byDepartment, byPriority, recentComplaints).
+  * GET /api/admin/complaints -> System-wide complaint monitoring supporting status, category, department, and priority filtering parameters.
+  * GET /api/admin/complaints/:id -> Full complaint inspection endpoint with populated citizen, department, resolution, and location details.
+- Server-Side Role Protection:
+  * Mounted under /api/admin, strictly protected by requireAuth and requireRole('admin'). Non-admin accounts receive 403 Forbidden.
+- Admin Frontend UI:
+  * AdminDashboardPage.jsx: Stat cards (Total Reports, Submitted, In Progress, Resolved, Escalated), category & department volume bars, system OpenStreetMap GIS map (MapView.jsx), and system-wide complaints table.
+  * AdminComplaintDetailsPage.jsx: Full complaint inspection page displaying issue details, OpenStreetMap MapView.jsx, citizen info, AI inference confidence, resolution metadata, and duplicate/escalation flags.
+  * Routes: Mounted /admin, /admin/dashboard, /admin/complaints/:id in AppRoutes.jsx.
 ```
 
 ---
 
-# 38. Definition of Done for Phase 6
+# 38. Definition of Done for Phase 7
 
-Phase 6 status:
+Phase 7 status:
 
-* [x] User schema extended with department field
-* [x] Complaint schema extended with resolution sub-document
-* [x] Authority API endpoints (GET /assigned, PATCH /accept, PATCH /resolve) implemented
-* [x] Strict department data isolation and authorization checks enforced
-* [x] Authority dashboard and complaint detail frontend pages built
-* [x] Status transition lifecycle (submitted -> in_progress -> resolved) supported
-* [x] Citizen compatibility preserved (resolved status visible to citizens)
-* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_6.md updated
+* [x] Admin API endpoints (GET /admin/dashboard, GET /admin/complaints, GET /admin/complaints/:id) implemented
+* [x] Server-side operational analytics aggregation calculated
+* [x] Strict admin role authorization checks (401/403) enforced
+* [x] Admin Control Center dashboard and complaint detail inspector built
+* [x] System-wide OpenStreetMap GIS map visualization integrated
+* [x] Password hashes and secrets excluded from all admin responses
+* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_7.md updated
 
 ---
 
 # 39. Current Next Task
 
 ```text
-PHASE 7 — ADMIN PORTAL
+PHASE 8 — INTEGRATION
 ```
 
 Primary objective:
 
 ```text
-Admin dashboard UI
+End-to-end golden flow integration
 +
-Global complaint overview & department monitoring
+FastAPI AI Inference to Express Backend pipeline
 +
-SLA performance analytics & user role management
+Firebase notifications foundation
++
+SLA escalation engine
 ```
 
 Do not implement the complete CivicAI application during this phase.
