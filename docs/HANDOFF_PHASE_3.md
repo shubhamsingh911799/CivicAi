@@ -52,9 +52,20 @@
 - `mongoose` ^8.3.1
 
 ## Tests
-- Health Check (`GET /health` -> 200 OK)
-- Authentication Error Validation (`POST /api/auth/register` empty -> 400 Bad Request)
-- Protection Validation (`GET /api/complaints` without token -> 401 Unauthorized)
+- Security Gate Test Suite (13/13 Passed):
+  * `GET /health` -> 200 OK
+  * Protected route without token -> 401 Unauthorized
+  * `POST /api/auth/register` with role `admin` -> 201 Created with role `citizen` (Privilege escalation prevented, passwordHash hidden)
+  * Duplicate registration attempt -> 400 Bad Request
+  * Invalid password login -> 401 Unauthorized
+  * Valid login -> 200 OK (JWT returned, passwordHash hidden)
+  * `GET /api/auth/me` -> 200 OK (Profile returned, passwordHash hidden)
+  * `POST /api/complaints` -> 201 Created (Unique ticket ID generated, stored for citizen)
+  * `GET /api/complaints` -> 200 OK (Data isolation: citizen receives only their complaints)
+  * `GET /api/complaints/:id` -> 200 OK (Owner access allowed)
+  * Citizen B registration with role `authority` -> 201 Created with role `citizen`
+  * Citizen B `GET /api/complaints` -> 200 OK (0 items returned)
+  * Citizen B `GET /api/complaints/:id` on Citizen A complaint -> 403 Forbidden
 
 ## Next Task
 ```text
