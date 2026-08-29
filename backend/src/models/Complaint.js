@@ -47,6 +47,22 @@ const complaintSchema = new mongoose.Schema(
       type: String,
       default: 'Unassigned'
     },
+    aiAnalysis: {
+      category: { type: String, default: '' },
+      confidence: { type: Number, default: 0 },
+      priorityReason: { type: String, default: '' },
+      duplicate: {
+        isDuplicate: { type: Boolean, default: false },
+        confidence: { type: Number, default: 0 },
+        matchedComplaintId: { type: String, default: null }
+      },
+      analyzedAt: { type: Date, default: null }
+    },
+    sla: {
+      dueAt: { type: Date, default: null },
+      breached: { type: Boolean, default: false },
+      breachedAt: { type: Date, default: null }
+    },
     resolution: {
       description: { type: String, default: '' },
       resolvedAt: { type: Date, default: null },

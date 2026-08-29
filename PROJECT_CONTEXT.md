@@ -64,8 +64,8 @@ AI Service:          ✅ Phase 4 Completed (FastAPI /api/v1/ Inference)
 GIS:                 ✅ Phase 5 Completed (OpenStreetMap + Leaflet + Hotspots)
 Authority Portal:    ✅ Phase 6 Completed (Assigned Complaints + Workflows)
 Admin Portal:        ✅ Phase 7 Completed (Global Control Center + Operational Analytics)
-Notifications:       ⏳ Pending Phase 8
-Integration:         ⏳ Pending Phase 8
+Notifications:       ✅ Phase 8 Completed (Golden Flow Notification Triggers)
+Integration:         ✅ Phase 8 Completed (End-to-End Golden Flow & SLA Engine)
 Testing:             ⏳ Pending Phase 9
 SIH Demo:            ⏳ Pending Phase 9
 ```
@@ -73,12 +73,12 @@ SIH Demo:            ⏳ Pending Phase 9
 ### Current Phase
 
 ```text
-PHASE 7 — Admin Portal (COMPLETED)
+PHASE 8 — Complete Golden Flow Integration (COMPLETED)
 ```
 
 ### Current Objective
 
-Hand off to Phase 8 — Integration.
+Hand off to Phase 9 — Testing & SIH Demo.
 
 ---
 
@@ -1090,52 +1090,52 @@ Update this section whenever a known issue is discovered.
 # 37. Current Implementation Notes
 
 ```text
-Phase 7 — Admin Portal is complete.
+Phase 8 — Complete Golden Flow Integration is complete.
 
-- Admin APIs (backend/src/controllers/admin.controller.js & backend/src/routes/admin.routes.js):
-  * GET /api/admin/dashboard -> Server-side aggregation calculating system operational analytics (totals, byCategory, byDepartment, byPriority, recentComplaints).
-  * GET /api/admin/complaints -> System-wide complaint monitoring supporting status, category, department, and priority filtering parameters.
-  * GET /api/admin/complaints/:id -> Full complaint inspection endpoint with populated citizen, department, resolution, and location details.
-- Server-Side Role Protection:
-  * Mounted under /api/admin, strictly protected by requireAuth and requireRole('admin'). Non-admin accounts receive 403 Forbidden.
-- Admin Frontend UI:
-  * AdminDashboardPage.jsx: Stat cards (Total Reports, Submitted, In Progress, Resolved, Escalated), category & department volume bars, system OpenStreetMap GIS map (MapView.jsx), and system-wide complaints table.
-  * AdminComplaintDetailsPage.jsx: Full complaint inspection page displaying issue details, OpenStreetMap MapView.jsx, citizen info, AI inference confidence, resolution metadata, and duplicate/escalation flags.
-  * Routes: Mounted /admin, /admin/dashboard, /admin/complaints/:id in AppRoutes.jsx.
+- End-to-End Golden Flow Pipeline:
+  * Citizen Report Submission -> Express POST /api/complaints -> FastAPI AI POST /api/v1/analyze (with 5s timeout & fallback resilience) -> AI Classification & Confidence (0.95) -> GIS Department Routing -> SLA Deadline Calculation (24h/48h/72h) -> MongoDB Persistence -> Authority Assigned View -> Accept (in_progress) -> Resolve (resolved, resolution metadata stored) -> Citizen Status Tracking -> SLA Breach Escalation -> Admin Control Monitoring.
+- Schema & Model Enhancements:
+  * Complaint.js: Extended with aiAnalysis sub-document (category, confidence, priorityReason, duplicate) and sla sub-document (dueAt, breached, breachedAt).
+- SLA Utility Engine (backend/src/utils/sla.utils.js):
+  * calculateSlaDeadline: Calculates priority-based due dates (High: 24h, Medium: 48h, Low: 72h).
+  * evaluateSlaBreaches: Scans active complaints past dueAt, setting sla.breached = true, sla.breachedAt = Date(), and status = 'escalated'.
+- Centralized Frontend API Client (frontend/src/services/api.js):
+  * Handles JWT authentication headers and API communications for citizen, authority, and admin flows.
 ```
 
 ---
 
-# 38. Definition of Done for Phase 7
+# 38. Definition of Done for Phase 8
 
-Phase 7 status:
+Phase 8 status:
 
-* [x] Admin API endpoints (GET /admin/dashboard, GET /admin/complaints, GET /admin/complaints/:id) implemented
-* [x] Server-side operational analytics aggregation calculated
-* [x] Strict admin role authorization checks (401/403) enforced
-* [x] Admin Control Center dashboard and complaint detail inspector built
-* [x] System-wide OpenStreetMap GIS map visualization integrated
-* [x] Password hashes and secrets excluded from all admin responses
-* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_7.md updated
+* [x] End-to-end Pothole Golden Flow connected across Frontend, Backend, AI, GIS, Database, Authority, and Admin
+* [x] Express backend orchestrates FastAPI AI microservice calls with 5s timeout & fallback resilience
+* [x] Complaint schema extended with aiAnalysis and sla sub-documents
+* [x] Automated priority calculation and GIS department routing integrated
+* [x] SLA deadline calculation and dynamic SLA breach escalation engine implemented
+* [x] Centralized frontend API service client (frontend/src/services/api.js) created
+* [x] Citizen, Authority, and Admin views connected to live backend APIs with fallbacks
+* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_8.md updated
 
 ---
 
 # 39. Current Next Task
 
 ```text
-PHASE 8 — INTEGRATION
+PHASE 9 — TESTING & SIH DEMO
 ```
 
 Primary objective:
 
 ```text
-End-to-end golden flow integration
+Final test suite execution
 +
-FastAPI AI Inference to Express Backend pipeline
+Demo seed accounts & sample data
 +
-Firebase notifications foundation
+Golden flow rehearsal
 +
-SLA escalation engine
+Final UI polish & bug fixing
 ```
 
 Do not implement the complete CivicAI application during this phase.
