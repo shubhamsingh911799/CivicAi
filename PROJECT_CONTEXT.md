@@ -68,17 +68,18 @@ Notifications:       ✅ Phase 8 Completed (Golden Flow Notification Triggers)
 Integration:         ✅ Phase 8 Completed (End-to-End Golden Flow & SLA Engine)
 Testing:             ✅ Phase 9 Completed (22-Step E2E Hardening & Verification)
 SIH Demo:            ✅ Phase 9 Completed (SIH Demo Seeder & Credentials)
+Role UX / Portals:   ✅ Phase 10A Completed (Role-Based Auth & Portal Separation)
 ```
 
 ### Current Phase
 
 ```text
-PHASE 9 — Testing & SIH Demo Readiness (COMPLETED)
+PHASE 10A — Role-Based Authentication UX & Portal Separation (COMPLETED)
 ```
 
 ### Current Objective
 
-Hand off to Phase 10 — Deployment & Production Handover.
+Hand off to Phase 10B — Final Production Handover.
 
 ---
 
@@ -1090,46 +1091,47 @@ Update this section whenever a known issue is discovered.
 # 37. Current Implementation Notes
 
 ```text
-Phase 9 — Testing & SIH Demo Readiness is complete.
+Phase 10A — Role-Based Authentication UX & Portal Separation is complete.
 
-- SIH Demo Seeder (backend/src/utils/seed_demo.js):
-  * Automated helper script seeding local SIH demo accounts (citizen@civic.ai, roads.authority@civic.ai, sanitation.authority@civic.ai, admin@civic.ai) with password CivicAI@2026.
-- 22-Step Automated E2E Test Suite & Audit:
-  * Health checks, registration/login, payload validation, role & department isolation, complete 19-stage Golden Flow, SLA breach escalation, and admin operational monitoring verified.
-- Data Privacy & Security Hardening:
-  * Zero committed secrets, zero .env leaks, clean working tree, password hashes & JWT secrets excluded from API responses.
-- Frontend Production Build:
-  * Vite production bundle verified (npm run build passed in 543ms).
+- Centralized Auth Context (frontend/src/context/AuthContext.jsx):
+  * Manages authenticated user session (user, token, isAuthenticated, role, department), restores session on refresh via api.getMe(), and provides login/register/logout actions.
+- Role-Aware ProtectedRoute Guards (frontend/src/components/ProtectedRoute.jsx):
+  * Blocks unauthenticated users from protected pages and redirects cross-portal URL tampering (e.g. Citizen opening /admin/dashboard) to the user's authorized home portal.
+- Role-Isolated Navbar (frontend/src/components/Navbar.jsx):
+  * Dynamically renders role-scoped links and portal headers (CivicAI, CivicAI Authority Portal, CivicAI Admin Control). Completely isolates citizen, authority, and admin navigation.
+- 11-Case Automated URL Matrix Test Suite:
+  * Cases A through K verified 100% pass rate.
 ```
 
 ---
 
-# 38. Definition of Done for Phase 9
+# 38. Definition of Done for Phase 10A
 
-Phase 9 status:
+Phase 10A status:
 
-* [x] SIH Demo accounts seeder script created & verified
-* [x] 22-step automated E2E test suite executed with 100% pass rate
-* [x] All 19 stages of the Golden Pothole Flow verified
-* [x] Payload validation and error handling hardened
-* [x] Data privacy and role isolation verified
+* [x] Centralized AuthContext created and integrated
+* [x] Role-aware ProtectedRoute guards implemented
+* [x] Role-isolated Navbar created with portal headers
+* [x] Post-login and root "/" smart redirections implemented
+* [x] Cross-portal navigation links removed from citizen dashboard
+* [x] 11-case automated URL access matrix (Cases A–K) tested with 100% pass rate
 * [x] Frontend production build verified
-* [x] README.md & HANDOFF_PHASE_9.md updated
+* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_10A.md updated
 
 ---
 
 # 39. Current Next Task
 
 ```text
-PHASE 10 — DEPLOYMENT & PRODUCTION HANDOVER
+PHASE 10B — FINAL PRODUCTION HANDOVER
 ```
 
 Primary objective:
 
 ```text
-Production deployment manifests
+Final deployment artifacts
 +
-Final pitch presentation & demo rehearsal
+Presentation materials & demo rehearsal
 ```
 
 Do not implement the complete CivicAI application during this phase.

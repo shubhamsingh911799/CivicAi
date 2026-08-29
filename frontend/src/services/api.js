@@ -51,7 +51,7 @@ export const api = {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to fetch user profile');
-    return data.data;
+    return data.data?.user || data.data;
   },
 
   // Complaint APIs (Citizen)
