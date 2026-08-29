@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import MapPicker from '../components/MapPicker';
 
 const ReportIssuePage = () => {
   const navigate = useNavigate();
@@ -7,8 +8,9 @@ const ReportIssuePage = () => {
   const [description, setDescription] = useState('');
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
-  const [location, setLocation] = useState({ lat: '26.2183', lng: '78.1828', address: 'Thatipur Main Road, Gwalior' });
+  const [location, setLocation] = useState({ lat: 26.2183, lng: 78.1828, address: 'Thatipur Main Road, Gwalior' });
   const [isCapturingGps, setIsCapturingGps] = useState(false);
+  const [gpsError, setGpsError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -20,23 +22,59 @@ const ReportIssuePage = () => {
     }
   };
 
-  const handleSimulateGps = () => {
+  const handleGetBrowserGps = () => {
+    setGpsError('');
+    if (!navigator.geolocation) {
+      setGpsError('Geolocation is not supported by your browser. You can manually adjust the pin on the map.');
+      return;
+    }
+
     setIsCapturingGps(true);
-    setTimeout(() => {
-      setLocation({
-        lat: '26.2215',
-        lng: '78.1842',
-        address: 'Captured via Device GPS: Morar Road, Ward 14'
-      });
-      setIsCapturingGps(false);
-    }, 500);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const newLat = Number(position.coords.latitude.toFixed(6));
+        const newLng = Number(position.coords.longitude.toFixed(6));
+        setLocation(prev => ({
+          lat: newLat,
+          lng: newLng,
+          address: `Captured via Browser GPS: Lat ${newLat}, Lng ${newLng}`
+        }));
+        setIsCapturingGps(false);
+      },
+      (error) => {
+        setIsCapturingGps(false);
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            setGpsError('GPS Permission denied. Please grant location access or click the map below to select location manually.');
+            break;
+          case error.POSITION_UNAVAILABLE:
+            setGpsError('Location information unavailable. You can click or drag the pin on the map below.');
+            break;
+          case error.TIMEOUT:
+            setGpsError('Location request timed out. Please try again or click the map to select location manually.');
+            break;
+          default:
+            setGpsError('An unknown error occurred while retrieving location. You can select location manually on the map.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
+
+  const handleMapLocationChange = (newCoords) => {
+    setLocation(prev => ({
+      lat: newCoords.lat,
+      lng: newCoords.lng,
+      address: `Selected via Map Pin: Lat ${newCoords.lat}, Lng ${newCoords.lng}`
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setLoading(true);
 
-    // Simulated submission feedback (Phase 2 UI only)
+    // Simulated API payload submission
     setTimeout(() => {
       setLoading(false);
       setSubmitted(true);
@@ -65,12 +103,13 @@ const ReportIssuePage = () => {
             Report Submitted (Demo UI)
           </h2>
           <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: '1.6' }}>
-            Your complaint placeholder has been generated. In Phase 3 & 4, this form will connect directly to the Express API and FastAPI AI service.
+            Your complaint placeholder with OpenStreetMap GPS coordinates has been recorded.
           </p>
 
           <div style={{ background: 'var(--bg-input)', padding: '1rem', borderRadius: 'var(--radius-md)', textAlign: 'left', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
             <p><strong>Category:</strong> {category}</p>
-            <p><strong>Captured Location:</strong> {location.address}</p>
+            <p><strong>Coordinates:</strong> Lat {location.lat}, Lng {location.lng}</p>
+            <p><strong>Captured Address:</strong> {location.address}</p>
             <p><strong>Mock Ticket ID:</strong> CIV-{Math.floor(1000 + Math.random() * 9000)}</p>
           </div>
 
@@ -92,7 +131,7 @@ const ReportIssuePage = () => {
       <div className="page-header">
         <h1 className="page-title">Report a Civic Issue</h1>
         <p className="page-subtitle">
-          Submit photo evidence and GPS location. AI classification & department routing will process this submission.
+          Submit photo evidence and OpenStreetMap location. Automated department routing will process this submission.
         </p>
       </div>
 
@@ -157,26 +196,44 @@ const ReportIssuePage = () => {
             </div>
           </div>
 
-          {/* Location / GPS Placeholder */}
+          {/* OpenStreetMap GIS Location Section */}
           <div className="form-group">
-            <label className="form-label">Location & GPS Coordinates</label>
-            <div style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '1rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--accent-blue)' }}>
-                  📍 {location.address}
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
-                  onClick={handleSimulateGps}
-                  disabled={isCapturingGps}
-                >
-                  {isCapturingGps ? 'Locating...' : 'Refresh GPS'}
-                </button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+              <label className="form-label" style={{ marginBottom: 0 }}>Location & GPS Map</label>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+                onClick={handleGetBrowserGps}
+                disabled={isCapturingGps}
+              >
+                {isCapturingGps ? 'Locating...' : '📍 Use My Location (GPS)'}
+              </button>
+            </div>
+
+            {gpsError && (
+              <div style={{
+                padding: '0.6rem 0.875rem',
+                marginBottom: '0.75rem',
+                borderRadius: 'var(--radius-md)',
+                background: 'rgba(251, 191, 36, 0.1)',
+                border: '1px solid rgba(251, 191, 36, 0.3)',
+                color: 'var(--accent-amber)',
+                fontSize: '0.85rem'
+              }}>
+                ⚠️ {gpsError}
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-subtle)' }}>
-                Coordinates: Latitude {location.lat}, Longitude {location.lng} (OpenStreetMap GIS Integration in Phase 5)
+            )}
+
+            <MapPicker location={location} onChange={handleMapLocationChange} />
+
+            <div style={{ marginTop: '0.75rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '0.75rem 1rem', fontSize: '0.85rem' }}>
+              <div style={{ fontWeight: 600, color: 'var(--accent-blue)' }}>Selected Coordinates:</div>
+              <div style={{ color: 'var(--text-main)', marginTop: '0.25rem' }}>
+                Latitude: <strong>{location.lat}</strong> | Longitude: <strong>{location.lng}</strong>
+              </div>
+              <div style={{ color: 'var(--text-subtle)', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+                {location.address}
               </div>
             </div>
           </div>

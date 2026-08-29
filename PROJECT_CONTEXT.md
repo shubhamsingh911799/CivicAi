@@ -61,7 +61,7 @@ Backend:             ✅ Phase 3 Completed (Express + JWT + Mongoose)
 Database:            ✅ Phase 3 Completed (User & Complaint Schemas)
 Authentication:      ✅ Phase 3 Completed (JWT Auth APIs & Middleware)
 AI Service:          ✅ Phase 4 Completed (FastAPI /api/v1/ Inference)
-GIS:                 ⏳ Pending Phase 5
+GIS:                 ✅ Phase 5 Completed (OpenStreetMap + Leaflet + Hotspots)
 Authority Portal:    ⏳ Pending Phase 6
 Admin Portal:        ⏳ Pending Phase 7
 Notifications:       ⏳ Pending Phase 8
@@ -73,12 +73,12 @@ SIH Demo:            ⏳ Pending Phase 9
 ### Current Phase
 
 ```text
-PHASE 4 — AI Service (COMPLETED)
+PHASE 5 — GIS Foundation (COMPLETED)
 ```
 
 ### Current Objective
 
-Hand off to Phase 5 — GIS.
+Hand off to Phase 6 — Authority Portal.
 
 ---
 
@@ -1090,53 +1090,56 @@ Update this section whenever a known issue is discovered.
 # 37. Current Implementation Notes
 
 ```text
-Phase 4 — AI Service is complete.
+Phase 5 — GIS Foundation is complete.
 
-- FastAPI Inference Microservice under /api/v1/:
-  * POST /api/v1/classify -> Returns category (Pothole, Garbage, Waterlogging, Streetlight, Other) and numeric confidence (0.0 to 1.0).
-  * POST /api/v1/priority -> Returns priority (low, medium, high) with explainable reasoning.
-  * POST /api/v1/duplicate-check -> Stateless duplicate check interface (isDuplicate, confidence, matchedComplaintId).
-  * POST /api/v1/analyze -> Combined analysis endpoint.
-- Schemas & Validation:
-  * Pydantic request/response models in ai-service/app/schemas/inference.py.
-  * Custom validation error handler returning standard { success: false, error: { message: "..." } } (HTTP 400).
-- Inference Method:
-  * Current inference is deterministic mock/rule-based inference and is not a trained ML model. Zero heavy ML dependencies required.
+- OpenStreetMap UI Components (Leaflet & React-Leaflet):
+  * MapPicker.jsx: Interactive OpenStreetMap tile layer for selecting/dragging location markers.
+  * MapView.jsx: Reusable complaint markers map view displaying OpenStreetMap markers with info popups.
+  * Geolocation: Real browser GPS capture (navigator.geolocation) with graceful error handling (PERMISSION_DENIED, POSITION_UNAVAILABLE, TIMEOUT).
+  * Manual Adjustment: Pin selection on map allows manual location selection even if GPS permission is denied.
+- GIS Backend Utilities (backend/src/utils/gis.utils.js):
+  * validateCoordinates: Enforces latitude (-90 to 90) and longitude (-180 to 180) validation.
+  * assignDepartment: Deterministic department routing (Pothole -> Roads & Public Works, Garbage -> Sanitation, Waterlogging -> Drainage, Streetlight -> Electrical, Other -> General Civic Services).
+  * haversineDistance: Calculates spherical distance in meters using Haversine formula.
+  * detectHotspots: Geographic clustering algorithm grouping complaint coordinates within radius (300m default).
+- Backend APIs:
+  * POST /api/complaints enforces location coordinate validation and automated department assignment.
+  * GET /api/complaints/hotspots exposes aggregated geographic clusters without exposing citizen PII.
 ```
 
 ---
 
-# 38. Definition of Done for Phase 4
+# 38. Definition of Done for Phase 5
 
-Phase 4 status:
+Phase 5 status:
 
-* [x] FastAPI inference endpoints (/api/v1/classify, priority, duplicate-check, analyze) created
-* [x] Pydantic request/response models implemented
-* [x] Numeric confidence scores (0.0 to 1.0) returned for all classifications
-* [x] Priority scoring rules implemented (low, medium, high)
-* [x] Duplicate detection interface implemented
-* [x] Existing GET /health endpoint preserved intact
-* [x] Validation error handling configured
-* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_4.md updated
+* [x] OpenStreetMap tile layer and Leaflet components integrated
+* [x] Browser GPS geolocation capture integrated with error handling
+* [x] Manual map pin placement and coordinate updating enabled
+* [x] Geographic coordinate range validation (-90 to 90 lat, -180 to 180 lng) enforced
+* [x] Deterministic category to municipal department routing implemented
+* [x] Haversine distance formula and hotspot clustering algorithm implemented
+* [x] GET /api/complaints/hotspots endpoint created
+* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_5.md updated
 
 ---
 
 # 39. Current Next Task
 
 ```text
-PHASE 5 — GIS
+PHASE 6 — AUTHORITY PORTAL
 ```
 
 Primary objective:
 
 ```text
-OpenStreetMap map integration
+Authority dashboard UI
 +
-GPS coordinate capture & location editing
+View assigned municipal department complaints
 +
-Department routing based on geographic boundaries
+Status update workflow (In Progress, Resolved)
 +
-Basic hotspot detection
+Resolution details storage
 ```
 
 Do not implement the complete CivicAI application during this phase.
