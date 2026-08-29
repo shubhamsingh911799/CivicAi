@@ -60,7 +60,7 @@ Frontend:            ✅ Phase 2 Completed (React + Router + Views)
 Backend:             ✅ Phase 3 Completed (Express + JWT + Mongoose)
 Database:            ✅ Phase 3 Completed (User & Complaint Schemas)
 Authentication:      ✅ Phase 3 Completed (JWT Auth APIs & Middleware)
-AI Service:          ✅ Initialized (FastAPI)
+AI Service:          ✅ Phase 4 Completed (FastAPI /api/v1/ Inference)
 GIS:                 ⏳ Pending Phase 5
 Authority Portal:    ⏳ Pending Phase 6
 Admin Portal:        ⏳ Pending Phase 7
@@ -73,12 +73,12 @@ SIH Demo:            ⏳ Pending Phase 9
 ### Current Phase
 
 ```text
-PHASE 3 — Backend & Database (COMPLETED)
+PHASE 4 — AI Service (COMPLETED)
 ```
 
 ### Current Objective
 
-Hand off to Phase 4 — AI Service.
+Hand off to Phase 5 — GIS.
 
 ---
 
@@ -1090,58 +1090,53 @@ Update this section whenever a known issue is discovered.
 # 37. Current Implementation Notes
 
 ```text
-Phase 3 — Backend & Database is complete.
+Phase 4 — AI Service is complete.
 
-- Mongoose Schemas created:
-  * User.js (name, email, passwordHash, role: citizen/authority/admin)
-  * Complaint.js (complaintId, citizen, category, description, image, location, status, priority, assignedDepartment)
-- Authentication APIs & Middleware:
-  * POST /api/auth/register (bcryptjs hashing, default 'citizen' role)
-  * POST /api/auth/login (credential validation, JWT token return)
-  * GET /api/auth/me (authenticated profile endpoint)
-  * requireAuth middleware (JWT Bearer token verification)
-  * requireRole middleware (role-based access control)
-- Complaint APIs:
-  * POST /api/complaints (creates complaint with unique CIV ticket ID)
-  * GET /api/complaints (citizens receive ONLY their own complaints)
-  * GET /api/complaints/:id (access control restricts viewing to owner or authority/admin)
-- Centralized Error Handling:
-  * error.middleware.js formats responses as { success: false, error: { message: "..." } }
+- FastAPI Inference Microservice under /api/v1/:
+  * POST /api/v1/classify -> Returns category (Pothole, Garbage, Waterlogging, Streetlight, Other) and numeric confidence (0.0 to 1.0).
+  * POST /api/v1/priority -> Returns priority (low, medium, high) with explainable reasoning.
+  * POST /api/v1/duplicate-check -> Stateless duplicate check interface (isDuplicate, confidence, matchedComplaintId).
+  * POST /api/v1/analyze -> Combined analysis endpoint.
+- Schemas & Validation:
+  * Pydantic request/response models in ai-service/app/schemas/inference.py.
+  * Custom validation error handler returning standard { success: false, error: { message: "..." } } (HTTP 400).
+- Inference Method:
+  * Current inference is deterministic mock/rule-based inference and is not a trained ML model. Zero heavy ML dependencies required.
 ```
 
 ---
 
-# 38. Definition of Done for Phase 3
+# 38. Definition of Done for Phase 4
 
-Phase 3 status:
+Phase 4 status:
 
-* [x] Mongoose User and Complaint models created
-* [x] Password hashing with bcryptjs implemented
-* [x] JWT authentication (register, login, me) implemented
-* [x] Role-based middleware (requireAuth, requireRole) implemented
-* [x] Complaint APIs (POST /api/complaints, GET /api/complaints, GET /api/complaints/:id) implemented
-* [x] Citizen data isolation and authorization checks enforced
-* [x] Centralized error middleware implemented
-* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_3.md updated
+* [x] FastAPI inference endpoints (/api/v1/classify, priority, duplicate-check, analyze) created
+* [x] Pydantic request/response models implemented
+* [x] Numeric confidence scores (0.0 to 1.0) returned for all classifications
+* [x] Priority scoring rules implemented (low, medium, high)
+* [x] Duplicate detection interface implemented
+* [x] Existing GET /health endpoint preserved intact
+* [x] Validation error handling configured
+* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_4.md updated
 
 ---
 
 # 39. Current Next Task
 
 ```text
-PHASE 4 — AI SERVICE
+PHASE 5 — GIS
 ```
 
 Primary objective:
 
 ```text
-Build FastAPI classification endpoint
+OpenStreetMap map integration
 +
-Implement confidence calculation format
+GPS coordinate capture & location editing
 +
-Implement priority engine interface
+Department routing based on geographic boundaries
 +
-Implement duplicate detection interface
+Basic hotspot detection
 ```
 
 Do not implement the complete CivicAI application during this phase.

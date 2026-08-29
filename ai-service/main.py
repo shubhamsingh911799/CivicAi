@@ -1,16 +1,19 @@
 import os
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 
 from app.api.health import router as health_router
+from app.api.inference import router as inference_router
 
 load_dotenv()
 
 app = FastAPI(
     title="CivicAI — AI Microservice",
-    description="Python FastAPI AI inference and analysis microservice for CivicAI platform.",
+    description="Python FastAPI deterministic inference & analysis microservice for CivicAI platform.",
     version="1.0.0"
 )
 
@@ -23,8 +26,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Custom Validation Error Handler
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    return JSONResponse(
+        status_code=400,
+        content={
+            "success": False,
+            "error": {
+                "message": "Invalid request payload format or missing required fields.",
+                "details": exc.errors()
+            }
+        }
+    )
+
 # Register routers
 app.include_router(health_router)
+app.include_router(inference_router)
 
 @app.get("/")
 def root():
