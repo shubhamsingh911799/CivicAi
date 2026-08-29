@@ -24,6 +24,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ['citizen', 'authority', 'admin'],
       default: 'citizen'
+    },
+    department: {
+      type: String,
+      trim: true,
+      default: ''
     }
   },
   {

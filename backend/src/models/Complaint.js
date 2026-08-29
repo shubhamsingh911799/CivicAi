@@ -46,6 +46,11 @@ const complaintSchema = new mongoose.Schema(
     assignedDepartment: {
       type: String,
       default: 'Unassigned'
+    },
+    resolution: {
+      description: { type: String, default: '' },
+      resolvedAt: { type: Date, default: null },
+      resolvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }
     }
   },
   {

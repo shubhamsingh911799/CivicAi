@@ -62,7 +62,7 @@ Database:            ✅ Phase 3 Completed (User & Complaint Schemas)
 Authentication:      ✅ Phase 3 Completed (JWT Auth APIs & Middleware)
 AI Service:          ✅ Phase 4 Completed (FastAPI /api/v1/ Inference)
 GIS:                 ✅ Phase 5 Completed (OpenStreetMap + Leaflet + Hotspots)
-Authority Portal:    ⏳ Pending Phase 6
+Authority Portal:    ✅ Phase 6 Completed (Assigned Complaints + Workflows)
 Admin Portal:        ⏳ Pending Phase 7
 Notifications:       ⏳ Pending Phase 8
 Integration:         ⏳ Pending Phase 8
@@ -73,12 +73,12 @@ SIH Demo:            ⏳ Pending Phase 9
 ### Current Phase
 
 ```text
-PHASE 5 — GIS Foundation (COMPLETED)
+PHASE 6 — Authority Portal (COMPLETED)
 ```
 
 ### Current Objective
 
-Hand off to Phase 6 — Authority Portal.
+Hand off to Phase 7 — Admin Portal.
 
 ---
 
@@ -1090,56 +1090,52 @@ Update this section whenever a known issue is discovered.
 # 37. Current Implementation Notes
 
 ```text
-Phase 5 — GIS Foundation is complete.
+Phase 6 — Authority Portal is complete.
 
-- OpenStreetMap UI Components (Leaflet & React-Leaflet):
-  * MapPicker.jsx: Interactive OpenStreetMap tile layer for selecting/dragging location markers.
-  * MapView.jsx: Reusable complaint markers map view displaying OpenStreetMap markers with info popups.
-  * Geolocation: Real browser GPS capture (navigator.geolocation) with graceful error handling (PERMISSION_DENIED, POSITION_UNAVAILABLE, TIMEOUT).
-  * Manual Adjustment: Pin selection on map allows manual location selection even if GPS permission is denied.
-- GIS Backend Utilities (backend/src/utils/gis.utils.js):
-  * validateCoordinates: Enforces latitude (-90 to 90) and longitude (-180 to 180) validation.
-  * assignDepartment: Deterministic department routing (Pothole -> Roads & Public Works, Garbage -> Sanitation, Waterlogging -> Drainage, Streetlight -> Electrical, Other -> General Civic Services).
-  * haversineDistance: Calculates spherical distance in meters using Haversine formula.
-  * detectHotspots: Geographic clustering algorithm grouping complaint coordinates within radius (300m default).
-- Backend APIs:
-  * POST /api/complaints enforces location coordinate validation and automated department assignment.
-  * GET /api/complaints/hotspots exposes aggregated geographic clusters without exposing citizen PII.
+- Authority APIs (backend/src/controllers/complaint.controller.js & backend/src/routes/complaint.routes.js):
+  * GET /api/complaints/assigned -> Retrieves complaints assigned to authority's department (department data isolation enforced).
+  * PATCH /api/complaints/:id/accept -> Accepts complaint (status submitted -> in_progress).
+  * PATCH /api/complaints/:id/resolve -> Resolves complaint with description, recording resolution metadata (resolvedAt, resolvedBy).
+- Schema Enhancements:
+  * User.js: Added department string field for authority role assignment.
+  * Complaint.js: Added resolution sub-document ({ description, resolvedAt, resolvedBy }).
+- Authority Frontend UI:
+  * AuthorityDashboardPage.jsx: Department summary counters (Total Assigned, Submitted, In Progress, Resolved) and actionable complaints table.
+  * AuthorityComplaintDetailsPage.jsx: Issue details view with MapView.jsx, status timeline, and inline resolution modal.
+  * Routes: Mounted /authority, /authority/dashboard, /authority/complaints/:id in AppRoutes.jsx.
 ```
 
 ---
 
-# 38. Definition of Done for Phase 5
+# 38. Definition of Done for Phase 6
 
-Phase 5 status:
+Phase 6 status:
 
-* [x] OpenStreetMap tile layer and Leaflet components integrated
-* [x] Browser GPS geolocation capture integrated with error handling
-* [x] Manual map pin placement and coordinate updating enabled
-* [x] Geographic coordinate range validation (-90 to 90 lat, -180 to 180 lng) enforced
-* [x] Deterministic category to municipal department routing implemented
-* [x] Haversine distance formula and hotspot clustering algorithm implemented
-* [x] GET /api/complaints/hotspots endpoint created
-* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_5.md updated
+* [x] User schema extended with department field
+* [x] Complaint schema extended with resolution sub-document
+* [x] Authority API endpoints (GET /assigned, PATCH /accept, PATCH /resolve) implemented
+* [x] Strict department data isolation and authorization checks enforced
+* [x] Authority dashboard and complaint detail frontend pages built
+* [x] Status transition lifecycle (submitted -> in_progress -> resolved) supported
+* [x] Citizen compatibility preserved (resolved status visible to citizens)
+* [x] PROJECT_CONTEXT.md & HANDOFF_PHASE_6.md updated
 
 ---
 
 # 39. Current Next Task
 
 ```text
-PHASE 6 — AUTHORITY PORTAL
+PHASE 7 — ADMIN PORTAL
 ```
 
 Primary objective:
 
 ```text
-Authority dashboard UI
+Admin dashboard UI
 +
-View assigned municipal department complaints
+Global complaint overview & department monitoring
 +
-Status update workflow (In Progress, Resolved)
-+
-Resolution details storage
+SLA performance analytics & user role management
 ```
 
 Do not implement the complete CivicAI application during this phase.

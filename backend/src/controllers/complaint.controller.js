@@ -78,6 +78,7 @@ const getComplaints = async (req, res, next) => {
 
     const complaints = await Complaint.find(query)
       .populate('citizen', 'name email')
+      .populate('resolution.resolvedBy', 'name email department')
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -95,9 +96,13 @@ const getComplaintById = async (req, res, next) => {
 
     let complaint;
     if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      complaint = await Complaint.findById(id).populate('citizen', 'name email');
+      complaint = await Complaint.findById(id)
+        .populate('citizen', 'name email')
+        .populate('resolution.resolvedBy', 'name email department');
     } else {
-      complaint = await Complaint.findOne({ complaintId: id }).populate('citizen', 'name email');
+      complaint = await Complaint.findOne({ complaintId: id })
+        .populate('citizen', 'name email')
+        .populate('resolution.resolvedBy', 'name email department');
     }
 
     if (!complaint) {
@@ -124,8 +129,136 @@ const getComplaintById = async (req, res, next) => {
 };
 
 /**
+ * Authority API: Get complaints assigned to authority's department
+ */
+const getAssignedComplaints = async (req, res, next) => {
+  try {
+    let query = {};
+
+    if (req.user.role === 'authority') {
+      if (!req.user.department) {
+        return res.status(400).json({
+          success: false,
+          error: { message: 'Authority user is not assigned to any municipal department.' }
+        });
+      }
+      query.assignedDepartment = req.user.department;
+    }
+
+    const complaints = await Complaint.find(query)
+      .populate('citizen', 'name email')
+      .populate('resolution.resolvedBy', 'name email department')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      data: complaints
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Authority API: Accept complaint / Transition to in_progress
+ */
+const acceptComplaint = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    let complaint = await Complaint.findOne({
+      $or: [
+        { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null },
+        { complaintId: id }
+      ]
+    });
+
+    if (!complaint) {
+      return res.status(404).json({
+        success: false,
+        error: { message: 'Complaint not found.' }
+      });
+    }
+
+    // Department Isolation Check
+    if (req.user.role === 'authority' && complaint.assignedDepartment !== req.user.department) {
+      return res.status(403).json({
+        success: false,
+        error: { message: 'Access denied. Complaint is assigned to another municipal department.' }
+      });
+    }
+
+    complaint.status = 'in_progress';
+    await complaint.save();
+
+    res.status(200).json({
+      success: true,
+      data: complaint
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Authority API: Resolve complaint & record resolution metadata
+ */
+const resolveComplaint = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { resolution } = req.body;
+
+    const resolutionText = typeof resolution === 'object' ? resolution.description : resolution;
+
+    if (!resolutionText || !resolutionText.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Resolution description is required to mark complaint as resolved.' }
+      });
+    }
+
+    let complaint = await Complaint.findOne({
+      $or: [
+        { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null },
+        { complaintId: id }
+      ]
+    });
+
+    if (!complaint) {
+      return res.status(404).json({
+        success: false,
+        error: { message: 'Complaint not found.' }
+      });
+    }
+
+    // Department Isolation Check
+    if (req.user.role === 'authority' && complaint.assignedDepartment !== req.user.department) {
+      return res.status(403).json({
+        success: false,
+        error: { message: 'Access denied. Complaint is assigned to another municipal department.' }
+      });
+    }
+
+    complaint.status = 'resolved';
+    complaint.resolution = {
+      description: resolutionText.trim(),
+      resolvedAt: new Date(),
+      resolvedBy: req.user._id
+    };
+
+    await complaint.save();
+
+    res.status(200).json({
+      success: true,
+      data: complaint
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * Basic Hotspot Detection API (GIS Aggregation)
- * Returns geographic complaint clusters without exposing citizen PII.
  */
 const getHotspots = async (req, res, next) => {
   try {
@@ -150,5 +283,8 @@ module.exports = {
   createComplaint,
   getComplaints,
   getComplaintById,
+  getAssignedComplaints,
+  acceptComplaint,
+  resolveComplaint,
   getHotspots
 };

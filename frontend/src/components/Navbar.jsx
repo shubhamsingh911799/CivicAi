@@ -37,6 +37,14 @@ const Navbar = () => {
             </li>
             <li>
               <NavLink 
+                to="/authority" 
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
+                Authority Portal
+              </NavLink>
+            </li>
+            <li>
+              <NavLink 
                 to="/login" 
                 className={({ isActive }) => `nav-link nav-cta ${isActive ? 'active' : ''}`}
               >
