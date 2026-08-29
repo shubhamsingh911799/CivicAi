@@ -217,14 +217,27 @@ curl http://localhost:8000/health
 
 ---
 
+## 🔑 SIH Demo Accounts & Credentials
+
+For local demonstration and testing of the complete Golden Flow, use the following pre-configured demo credentials:
+
+| Portal / Role | Email | Password | Assigned Department / Access |
+| :--- | :--- | :--- | :--- |
+| **Citizen Portal** | `citizen@civic.ai` | `CivicAI@2026` | Issue reporting, OpenStreetMap location capture, status tracking |
+| **Authority Portal (Roads)** | `roads.authority@civic.ai` | `CivicAI@2026` | `Roads & Public Works Department` (Accept, Resolve complaints) |
+| **Authority Portal (Sanitation)** | `sanitation.authority@civic.ai` | `CivicAI@2026` | `Solid Waste & Sanitation Department` (Department isolated) |
+| **Admin Control Center** | `admin@civic.ai` | `CivicAI@2026` | Global system monitoring, operational analytics, city GIS map |
+
+---
+
 ## 📋 Development Phases Status
 
 - [x] **Phase 1 — Architecture & Project Setup** (Completed)
-- [ ] **Phase 2 — Frontend Foundation** (Pending)
-- [ ] **Phase 3 — Backend & Database** (Pending)
-- [ ] **Phase 4 — AI Service Integration** (Pending)
-- [ ] **Phase 5 — GIS & OpenStreetMap Foundation** (Pending)
-- [ ] **Phase 6 — Authority Portal** (Pending)
-- [ ] **Phase 7 — Admin Portal** (Pending)
-- [ ] **Phase 8 — End-to-End System Integration** (Pending)
-- [ ] **Phase 9 — Testing & SIH Demo Preparation** (Pending)
+- [x] **Phase 2 — Frontend Foundation** (Completed)
+- [x] **Phase 3 — Backend & Database** (Completed)
+- [x] **Phase 4 — AI Service Integration** (Completed)
+- [x] **Phase 5 — GIS & OpenStreetMap Foundation** (Completed)
+- [x] **Phase 6 — Authority Portal** (Completed)
+- [x] **Phase 7 — Admin Portal** (Completed)
+- [x] **Phase 8 — End-to-End System Integration** (Completed)
+- [x] **Phase 9 — Testing & SIH Demo Preparation** (Completed)
