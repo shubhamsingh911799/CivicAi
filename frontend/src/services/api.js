@@ -1,8 +1,39 @@
 /**
  * CivicAI Centralized Frontend API Client Service
+ * Enhanced with 15s in-memory TTL caching and AbortSignal support
  */
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+// In-Memory Short-Lived TTL Cache (15 Seconds)
+const CACHE_TTL_MS = 15000;
+const apiCache = new Map();
+
+function getCachedData(key) {
+  const cached = apiCache.get(key);
+  if (!cached) return null;
+  if (Date.now() - cached.timestamp > CACHE_TTL_MS) {
+    apiCache.delete(key);
+    return null;
+  }
+  return cached.data;
+}
+
+function setCachedData(key, data) {
+  apiCache.set(key, { data, timestamp: Date.now() });
+}
+
+export function invalidateApiCache(pattern = null) {
+  if (!pattern) {
+    apiCache.clear();
+  } else {
+    for (const key of apiCache.keys()) {
+      if (key.includes(pattern)) {
+        apiCache.delete(key);
+      }
+    }
+  }
+}
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('civic_ai_token');
@@ -11,6 +42,13 @@ const getAuthHeaders = () => {
     headers['Authorization'] = `Bearer ${token}`;
   }
   return headers;
+};
+
+const extractSignal = (opts) => {
+  if (!opts) return undefined;
+  if (opts instanceof AbortSignal) return opts;
+  if (opts.signal instanceof AbortSignal) return opts.signal;
+  return undefined;
 };
 
 export const api = {
@@ -45,9 +83,11 @@ export const api = {
     return data.data;
   },
 
-  async getMe() {
+  async getMe(options = {}) {
+    const signal = extractSignal(options);
     const res = await fetch(`${API_BASE_URL}/auth/me`, {
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
+      signal
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to fetch user profile');
@@ -63,21 +103,31 @@ export const api = {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to submit complaint');
+    invalidateApiCache('complaints');
     return data.data;
   },
 
-  async getComplaints() {
+  async getComplaints(options = {}) {
+    const cacheKey = 'GET_/complaints';
+    const cached = getCachedData(cacheKey);
+    if (cached) return cached;
+
+    const signal = extractSignal(options);
     const res = await fetch(`${API_BASE_URL}/complaints`, {
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
+      signal
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to fetch complaints');
+    setCachedData(cacheKey, data.data);
     return data.data;
   },
 
-  async getComplaintById(id) {
+  async getComplaintById(id, options = {}) {
+    const signal = extractSignal(options);
     const res = await fetch(`${API_BASE_URL}/complaints/${id}`, {
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
+      signal
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to fetch complaint details');
@@ -85,12 +135,19 @@ export const api = {
   },
 
   // Authority APIs
-  async getAssignedComplaints() {
+  async getAssignedComplaints(options = {}) {
+    const cacheKey = 'GET_/complaints/assigned';
+    const cached = getCachedData(cacheKey);
+    if (cached) return cached;
+
+    const signal = extractSignal(options);
     const res = await fetch(`${API_BASE_URL}/complaints/assigned`, {
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
+      signal
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to fetch assigned complaints');
+    setCachedData(cacheKey, data.data);
     return data.data;
   },
 
@@ -101,6 +158,7 @@ export const api = {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to accept complaint');
+    invalidateApiCache('complaints');
     return data.data;
   },
 
@@ -112,22 +170,27 @@ export const api = {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to resolve complaint');
+    invalidateApiCache('complaints');
     return data.data;
   },
 
   // Admin APIs
-  async getAdminDashboard() {
+  async getAdminDashboard(options = {}) {
+    const signal = extractSignal(options);
     const res = await fetch(`${API_BASE_URL}/admin/dashboard`, {
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
+      signal
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to fetch admin dashboard analytics');
     return data.data;
   },
 
-  async getAdminComplaints(query = '') {
+  async getAdminComplaints(query = '', options = {}) {
+    const signal = extractSignal(options);
     const res = await fetch(`${API_BASE_URL}/admin/complaints${query}`, {
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
+      signal
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Failed to fetch admin complaints');

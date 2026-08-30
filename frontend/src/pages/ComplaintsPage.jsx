@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import MapView from '../components/MapView';
-import { api } from '../services/api';
+import { getSharedComplaints } from '../services/complaintService';
 import { LoadingSkeleton, EmptyState, ErrorAlert } from '../components/UIState';
+import './ComplaintsPage.css';
 
 const ComplaintsPage = () => {
   const [filter, setFilter] = useState('ALL');
@@ -10,166 +11,196 @@ const ComplaintsPage = () => {
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    if (document.body.classList.contains('light-theme-active')) return false;
+    document.body.classList.add('dark-theme-active');
+    return true;
+  });
 
-  const fallbackComplaints = [
-    {
-      id: 'CIV1024',
-      complaintId: 'CIV1024',
-      category: 'Pothole',
-      description: 'Deep road crater causing vehicle damage on main corridor',
-      location: { latitude: 26.2183, longitude: 78.1828, address: 'Thatipur Circle Road, Gwalior' },
-      createdAt: '2026-08-28',
-      status: 'in_progress',
-      priority: 'high',
-      assignedDepartment: 'Roads & Public Works Department'
-    },
-    {
-      id: 'CIV1019',
-      complaintId: 'CIV1019',
-      category: 'Streetlight',
-      description: 'Dark zone due to 3 non-functional street poles',
-      location: { latitude: 26.2250, longitude: 78.1900, address: 'Sector 4 Residential Colony' },
-      createdAt: '2026-08-25',
-      status: 'resolved',
-      priority: 'medium',
-      assignedDepartment: 'Electrical & Public Lighting Department',
-      resolution: { description: 'Streetlight bulbs replaced by municipal repair unit.' }
-    },
-    {
-      id: 'CIV1015',
-      complaintId: 'CIV1015',
-      category: 'Waterlogging',
-      description: 'Monsoon drainage blockage in market lane',
-      location: { latitude: 26.2150, longitude: 78.1780, address: 'Main Bazaar Ward 9' },
-      createdAt: '2026-08-22',
-      status: 'escalated',
-      priority: 'high',
-      assignedDepartment: 'Drainage & Stormwater Department'
-    }
-  ];
-
-  const fetchComplaintsData = async () => {
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      const data = await api.getComplaints();
-      if (data && data.length > 0) {
-        setComplaints(data);
+  const toggleThemeMode = () => {
+    setIsDarkMode(prev => {
+      const next = !prev;
+      if (next) {
+        document.body.classList.remove('light-theme-active');
+        document.body.classList.add('dark-theme-active');
       } else {
-        setComplaints(fallbackComplaints);
+        document.body.classList.remove('dark-theme-active');
+        document.body.classList.add('light-theme-active');
       }
-    } catch (err) {
-      setComplaints(fallbackComplaints);
-    } finally {
-      setLoading(false);
-    }
+      return next;
+    });
   };
 
   useEffect(() => {
+    const controller = new AbortController();
+    const fetchComplaintsData = async () => {
+      setLoading(true);
+      setErrorMsg('');
+      try {
+        const data = await getSharedComplaints({ signal: controller.signal });
+        setComplaints(data);
+      } catch (err) {
+        if (err.name === 'AbortError' || err.message?.includes('aborted')) return;
+        setErrorMsg('Failed to load complaints data.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchComplaintsData();
+    return () => controller.abort();
   }, []);
 
   const filteredComplaints = filter === 'ALL'
     ? complaints
-    : complaints.filter(item => item.status.toUpperCase().includes(filter));
+    : complaints.filter(item => (item.status || '').toUpperCase().includes(filter));
 
   return (
-    <div>
-      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <h1 className="page-title">My Reported Complaints</h1>
-          <p className="page-subtitle">Track real-time status updates, OpenStreetMap markers, and resolution details.</p>
+    <div className={`complaints-page-viewport ${isDarkMode ? 'dark-theme-active' : 'light-theme-active'}`}>
+      {/* Background Matrix & Subtle Glow Orbs */}
+      <div className="complaints-bg-matrix" />
+      <div className="complaints-ambient-teal" />
+      <div className="complaints-ambient-blue" />
+
+      <div className="complaints-page-container">
+        {/* Top Header Row with Title & Theme Switcher */}
+        <div className="complaints-header-row">
+          <div>
+            <h1 className="complaints-main-title">My Reported Complaints</h1>
+            <p className="complaints-main-subtitle">
+              Track real-time status updates, OpenStreetMap markers, and SLA resolution details.
+            </p>
+          </div>
+
+          <div className="complaints-actions-bar">
+            <button
+              type="button"
+              className="mode-toggle-switch-btn"
+              onClick={toggleThemeMode}
+              title="Toggle Light / Dark Mode"
+            >
+              {isDarkMode ? (
+                <>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="5" />
+                    <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                  </svg>
+                  <span>Light Mode</span>
+                </>
+              ) : (
+                <>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                  </svg>
+                  <span>Dark Mode</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="btn-map-toggle-action"
+              onClick={() => setShowMap(!showMap)}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                <line x1="8" y1="2" x2="8" y2="18" />
+                <line x1="16" y1="6" x2="16" y2="22" />
+              </svg>
+              <span>{showMap ? 'Hide GIS Map' : 'Show GIS Map'}</span>
+            </button>
+
+            <Link to="/report" className="btn-action-teal" style={{ textDecoration: 'none' }}>
+              + Report New Issue
+            </Link>
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <button className="btn btn-secondary" onClick={() => setShowMap(!showMap)}>
-            {showMap ? '🗺️ Hide Map' : '🗺️ Show Map'}
-          </button>
-          <Link to="/report" className="btn btn-primary">
-            + New Report
-          </Link>
+
+        {errorMsg && <ErrorAlert message={errorMsg} onRetry={fetchComplaintsData} />}
+
+        {/* GIS OpenStreetMap View Container */}
+        {showMap && (
+          <div className="complaints-gis-map-frame" style={{ marginBottom: '2rem' }}>
+            <MapView complaints={filteredComplaints} />
+          </div>
+        )}
+
+        {/* Filter Capsule Tabs */}
+        <div className="complaints-filter-pills-bar">
+          {['ALL', 'SUBMITTED', 'IN_PROGRESS', 'RESOLVED', 'DUPLICATE', 'ESCALATED'].map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`complaint-filter-pill ${filter === cat ? 'active' : ''}`}
+              onClick={() => setFilter(cat)}
+            >
+              {cat === 'ALL' ? 'ALL COMPLAINTS' : cat.replace('_', ' ')}
+            </button>
+          ))}
+        </div>
+
+        {/* Complaints Table / Cards View */}
+        <div className="complaints-glass-card">
+          {loading ? (
+            <LoadingSkeleton />
+          ) : filteredComplaints.length === 0 ? (
+            <EmptyState message="No complaints found matching this filter state." />
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table className="recent-reports-table">
+                <thead>
+                  <tr>
+                    <th>TICKET ID</th>
+                    <th>CATEGORY &amp; DESCRIPTION</th>
+                    <th>LOCATION &amp; GPS</th>
+                    <th>PRIORITY</th>
+                    <th>DEPARTMENT</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredComplaints.map((item) => (
+                    <tr key={item.id}>
+                      <td style={{ fontWeight: 800, color: '#0284c7' }}>{item.complaintId || item.id}</td>
+                      <td>
+                        <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{item.category}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{item.description}</div>
+                      </td>
+                      <td>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 600 }}>
+                          {item.location?.address || 'GPS Location'}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          Lat {item.location?.latitude}, Lng {item.location?.longitude}
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`badge-status-pill ${item.priority?.toLowerCase() === 'high' ? 'in-progress' : 'assigned'}`}>
+                          {item.priority}
+                        </span>
+                      </td>
+                      <td style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.825rem' }}>
+                        {item.assignedDepartment}
+                      </td>
+                      <td>
+                        <span className={`badge-status-pill ${item.status?.toLowerCase().replace('_', '-')}`}>
+                          {item.statusLabel || item.status?.toUpperCase()}
+                        </span>
+                      </td>
+                      <td>
+                        <button type="button" className="mode-toggle-switch-btn" style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}>
+                          View SLA →
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
-
-      {errorMsg && <ErrorAlert message={errorMsg} onRetry={fetchComplaintsData} />}
-
-      {/* Filter Pills */}
-      <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        {['ALL', 'IN_PROGRESS', 'RESOLVED', 'ESCALATED'].map((item) => (
-          <button
-            key={item}
-            className={`btn ${filter === item ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ padding: '0.4rem 0.875rem', fontSize: '0.85rem' }}
-            onClick={() => setFilter(item)}
-          >
-            {item.replace('_', ' ')}
-          </button>
-        ))}
-      </div>
-
-      {/* OpenStreetMap GIS Map */}
-      {showMap && complaints.length > 0 && (
-        <div style={{ marginBottom: '2rem' }}>
-          <MapView complaints={filteredComplaints} />
-        </div>
-      )}
-
-      {/* Loading Skeleton */}
-      {loading ? (
-        <LoadingSkeleton count={3} height="90px" />
-      ) : filteredComplaints.length === 0 ? (
-        <EmptyState
-          title="No complaints match filter"
-          description="There are no reported complaints in this category yet."
-          actionLabel="Report New Issue"
-          onAction={() => window.location.href = '/report'}
-        />
-      ) : (
-        <div className="table-container">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Ticket ID</th>
-                <th>Category</th>
-                <th>Description</th>
-                <th>Location</th>
-                <th>Assigned Department</th>
-                <th>Priority</th>
-                <th>Status Lifecycle</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredComplaints.map((item) => (
-                <tr key={item.id || item.complaintId}>
-                  <td style={{ fontWeight: 700, color: 'var(--accent-blue)' }}>{item.complaintId || item.id}</td>
-                  <td><span className="badge">{item.category}</span></td>
-                  <td style={{ fontWeight: 500 }}>{item.description}</td>
-                  <td style={{ color: 'var(--text-muted)' }}>{item.location?.address}</td>
-                  <td style={{ color: 'var(--text-muted)' }}>{item.assignedDepartment}</td>
-                  <td>
-                    <span style={{
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      color: item.priority === 'high' || item.priority === 'High' ? 'var(--accent-rose)' : 'var(--accent-amber)'
-                    }}>
-                      {(item.priority || 'medium').toUpperCase()}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={`badge ${item.status === 'resolved' ? 'badge-success' : item.status === 'in_progress' ? 'badge-warning' : 'badge-danger'}`}>
-                      {item.status.toUpperCase().replace('_', ' ')}
-                    </span>
-                    {item.resolution?.description && (
-                      <div style={{ fontSize: '0.75rem', color: 'var(--accent-emerald)', marginTop: '0.35rem' }}>
-                        ✓ {item.resolution.description}
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
     </div>
   );
 };

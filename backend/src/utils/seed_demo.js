@@ -46,7 +46,7 @@ const seedDemoAccounts = async () => {
       );
     }
 
-    console.log('[Seed Demo Accounts] SIH Demo accounts seeded successfully.');
+    console.log('[Seed Demo Accounts] SIH Demo user accounts seeded successfully.');
   } catch (error) {
     console.error('[Seed Demo Accounts] Error seeding demo accounts:', error.message);
   }

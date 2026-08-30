@@ -1,0 +1,1084 @@
+/* CivicAI System Admin Portal — Enterprise Control Center Styling */
+
+.admin-command-center-root {
+  background-color: #060913 !important;
+  color: #f8fafc;
+  min-height: 100vh;
+  width: 100vw;
+  max-width: 100vw;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  box-sizing: border-box;
+}
+
+.admin-page-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #060913;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(99, 102, 241, 0.1) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(13, 148, 136, 0.08) 0%, transparent 50%),
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background-position: 0 0, 0 0, 0 0, -1px -1px, -1px -1px;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.admin-container {
+  max-width: 1500px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Page Header */
+.admin-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+}
+
+.admin-main-heading {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #ffffff 30%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+}
+
+.admin-subheading {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+.live-admin-indicators {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.admin-indicator-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.725rem;
+  font-weight: 700;
+  color: #38bdf8;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.admin-indicator-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  animation: adminPulse 2s ease-in-out infinite;
+}
+
+@keyframes adminPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.3); }
+}
+
+.header-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-create-authority {
+  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+  color: #ffffff;
+  border: none;
+  padding: 0.65rem 1.2rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn-create-authority:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.45);
+}
+
+.btn-admin-secondary {
+  background: #0f182c;
+  color: #94a3b8;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 0.65rem 1.1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-admin-secondary:hover {
+  color: #ffffff;
+  border-color: #38bdf8;
+  background: #14203a;
+}
+
+/* Section 1: System Health Infrastructure Monitor */
+.admin-system-health-panel {
+  background: #0b1220;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 0.85rem;
+  padding: 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.health-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.health-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.health-services-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+}
+
+.health-service-card {
+  background: #121c33;
+  border: 1px solid rgba(56, 189, 248, 0.12);
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.service-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.service-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.service-status-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #34d399;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.status-dot-green {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+}
+
+.service-uptime {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.service-latency-bar {
+  height: 4px;
+  background: #1e293b;
+  border-radius: 9999px;
+  overflow: hidden;
+  margin-top: 0.2rem;
+}
+
+.latency-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981 0%, #38bdf8 100%);
+  border-radius: 9999px;
+}
+
+/* Section 2: Top KPI System */
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.admin-kpi-card {
+  background: #0b1220;
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 0.85rem;
+  padding: 1.25rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-kpi-card:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+  transform: translateY(-2px);
+}
+
+.admin-kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.admin-kpi-label {
+  font-size: 0.775rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-kpi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  background: rgba(56, 189, 248, 0.1);
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.admin-kpi-value {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.admin-kpi-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.admin-trend-pill {
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.35rem;
+  font-size: 0.7rem;
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+/* Section 3: AI Intelligence Center & Process Flow Diagram */
+.admin-ai-intelligence-panel {
+  background: linear-gradient(135deg, rgba(11, 18, 32, 0.95) 0%, rgba(18, 28, 51, 0.95) 100%);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  border-radius: 0.85rem;
+  padding: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.ai-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.ai-metric-card {
+  background: rgba(15, 24, 44, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+}
+
+.ai-metric-label { font-size: 0.725rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; }
+.ai-metric-val { font-size: 1.6rem; font-weight: 800; color: #22d3ee; margin-top: 0.2rem; }
+
+.ai-pipeline-diagram {
+  background: rgba(10, 16, 29, 0.8);
+  border: 1px dashed rgba(56, 189, 248, 0.25);
+  border-radius: 0.65rem;
+  padding: 0.85rem 1.25rem;
+}
+
+.diagram-header { font-size: 0.7rem; font-weight: 800; color: #38bdf8; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.6rem; }
+
+.diagram-flow-nodes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.flow-node {
+  background: #14203a;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.flow-node.active { border-color: #22d3ee; color: #22d3ee; background: rgba(6, 182, 212, 0.15); }
+.flow-arrow { color: #64748b; font-weight: 800; }
+
+/* Grid Layout for Map & Authority Performance */
+.admin-main-grid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.admin-map-panel {
+  background: #0b1220;
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 0.85rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.panel-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Authority Performance Table Panel */
+.admin-authority-perf-panel {
+  background: #0b1220;
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 0.85rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.perf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.825rem;
+}
+
+.perf-table th {
+  background: #0f182c;
+  color: #94a3b8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+}
+
+.perf-table td {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+}
+
+.sla-progress-track {
+  width: 70px;
+  height: 6px;
+  background: #1e293b;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+}
+
+.sla-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8 0%, #10b981 100%);
+  border-radius: 9999px;
+}
+
+/* Duplicate Detection & Department Analytics Grid */
+.admin-secondary-grid {
+  display: grid;
+  grid-template-columns: 6fr 6fr;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.admin-duplicate-panel {
+  background: #0b1220;
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 0.85rem;
+  padding: 1.25rem;
+}
+
+.duplicate-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.duplicate-stat-card {
+  background: #121c33;
+  border: 1px solid rgba(56, 189, 248, 0.12);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.75rem;
+}
+
+.dup-stat-num { font-size: 1.3rem; font-weight: 800; color: #22d3ee; }
+.dup-stat-label { font-size: 0.675rem; color: #94a3b8; font-weight: 600; }
+
+.cluster-preview-card {
+  background: #14203a;
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* System Activity Timeline & Citizen Overview Grid */
+.admin-tertiary-grid {
+  display: grid;
+  grid-template-columns: 6fr 6fr;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  background: #121c33;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+}
+
+.timeline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  margin-top: 0.35rem;
+  box-shadow: 0 0 6px #38bdf8;
+}
+
+.timeline-text { font-size: 0.825rem; color: #f8fafc; font-weight: 600; }
+.timeline-time { font-size: 0.7rem; color: #64748b; margin-top: 0.15rem; }
+
+/* Admin Action Center */
+.admin-action-center-panel {
+  background: #0b1220;
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 0.85rem;
+  padding: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.action-center-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.action-center-item {
+  background: #121c33;
+  border: 1px solid rgba(56, 189, 248, 0.12);
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-center-item:hover {
+  background: #162442;
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.action-item-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.action-item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  background: rgba(56, 189, 248, 0.1);
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.action-item-title { font-size: 0.85rem; font-weight: 700; color: #ffffff; }
+.action-item-desc { font-size: 0.725rem; color: #94a3b8; }
+
+/* Audit Logs Panel */
+.admin-audit-log-panel {
+  background: #0b1220;
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 0.85rem;
+  padding: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.825rem;
+}
+
+.audit-table th {
+  background: #0f182c;
+  color: #94a3b8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+}
+
+.audit-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+}
+
+.audit-table tbody tr:hover {
+  background-color: rgba(56, 189, 248, 0.05);
+}
+
+.audit-success-pill {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.15);
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+/* Admin Detail Drawer custom width */
+.admin-drawer-content {
+  width: 560px;
+}
+
+/* DESKTOP & MOBILE DISPLAY TOGGLES */
+.desktop-perf-table-wrap,
+.desktop-audit-table-wrap {
+  display: block;
+  width: 100%;
+}
+
+.mobile-perf-cards-list,
+.mobile-audit-cards-list {
+  display: none;
+}
+
+/* Admin Detail Drawer custom width */
+.admin-drawer-content {
+  width: 560px;
+}
+
+/* ==================================================
+   SYSTEM ADMIN PORTAL RESPONSIVE MEDIA QUERIES
+   ================================================== */
+
+@media (max-width: 1180px) {
+  .admin-container {
+    padding: 0 1.25rem;
+  }
+  .health-services-grid { grid-template-columns: repeat(3, 1fr); }
+  .admin-main-grid { grid-template-columns: 1fr; }
+  .admin-secondary-grid { grid-template-columns: 1fr; }
+  .admin-tertiary-grid { grid-template-columns: 1fr; }
+  .action-center-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 1024px) {
+  .admin-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .header-action-buttons {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .admin-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 820px), (max-width: 768px), (max-width: 480px), (max-width: 430px), (max-width: 412px), (max-width: 390px), (max-width: 375px) {
+  .admin-command-center-root {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .admin-page-wrapper {
+    padding-top: 1rem;
+    padding-bottom: 5.5rem;
+  }
+
+  .admin-container {
+    padding: 0 1rem;
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+
+  /* Header Mobile */
+  .admin-page-header {
+    padding: 1.25rem;
+    border-radius: 16px;
+    margin-bottom: 1.25rem;
+    gap: 1rem;
+  }
+
+  .admin-main-heading {
+    font-size: 1.65rem;
+    line-height: 1.2;
+  }
+
+  .admin-subheading {
+    font-size: 0.85rem;
+  }
+
+  .live-admin-indicators {
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .header-action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    width: 100%;
+  }
+
+  .btn-create-authority,
+  .btn-admin-secondary {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.825rem;
+    box-sizing: border-box;
+  }
+
+  /* 2-Column KPI Grid */
+  .admin-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .admin-kpi-card {
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+  }
+
+  .admin-kpi-value {
+    font-size: 1.65rem;
+  }
+
+  .admin-kpi-label {
+    font-size: 0.75rem;
+  }
+
+  /* System Health Mobile Stacked Cards */
+  .admin-system-health-panel {
+    padding: 1.15rem 1rem;
+    border-radius: 16px;
+    margin-bottom: 1.25rem;
+  }
+
+  .health-services-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .health-service-card {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+  }
+
+  /* AI Intelligence Center Mobile */
+  .admin-ai-intelligence-panel {
+    padding: 1.15rem 1rem;
+    border-radius: 16px;
+    margin-bottom: 1.25rem;
+  }
+
+  .ai-metrics-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .ai-metric-card {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+  }
+
+  .ai-metric-val {
+    font-size: 1.4rem;
+  }
+
+  /* Process Flow Diagram Vertical Mobile */
+  .diagram-flow-nodes {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+
+  .flow-node {
+    text-align: center;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.775rem;
+    border-radius: 10px;
+  }
+
+  .flow-arrow {
+    transform: rotate(90deg);
+    text-align: center;
+    margin: 0 auto;
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+
+  /* City-Wide Map Mobile */
+  .admin-map-panel {
+    padding: 1.15rem 1rem;
+    border-radius: 16px;
+  }
+
+  .admin-map-container {
+    height: 350px !important;
+    border-radius: 12px;
+  }
+
+  /* Authority Performance Mobile Switch */
+  .desktop-perf-table-wrap {
+    display: none;
+  }
+
+  .mobile-perf-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: 0.85rem;
+  }
+
+  .mobile-perf-card {
+    background: #0f1c32;
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    border-radius: 14px;
+    padding: 1.15rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    cursor: pointer;
+  }
+
+  body.light-theme-active .mobile-perf-card {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  .mobile-perf-card-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+
+  body.light-theme-active .mobile-perf-card-title {
+    color: #0f172a !important;
+  }
+
+  .mobile-perf-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid rgba(56, 189, 248, 0.12);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+  }
+
+  .perf-meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .perf-lbl {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+
+  .perf-val {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  body.light-theme-active .perf-val {
+    color: #475569 !important;
+  }
+
+  .mobile-perf-sla-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+
+  .mobile-perf-card-action {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+
+  /* Duplicate Detection Grid */
+  .duplicate-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .cluster-preview-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  /* Admin Action Center Mobile Rows */
+  .action-center-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .action-center-item {
+    min-height: 48px;
+    padding: 0.85rem 1rem;
+  }
+
+  /* Audit Logs Mobile Switch */
+  .desktop-audit-table-wrap {
+    display: none;
+  }
+
+  .mobile-audit-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .mobile-audit-card {
+    background: #0f1c32;
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  body.light-theme-active .mobile-audit-card {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .mobile-audit-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .audit-time {
+    font-family: monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+
+  .audit-action-text {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  body.light-theme-active .audit-action-text {
+    color: #0f172a !important;
+  }
+
+  .mobile-audit-meta-row {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+
+  /* Drawer & Modal Overlay Mobile Adapter */
+  .admin-drawer-content {
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-action-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-perf-meta-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* --- LIGHT THEME OVERRIDES FOR ADMIN DASHBOARD --- */
+body.light-theme-active .admin-command-center-root {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+body.light-theme-active .admin-page-wrapper {
+  background-color: #f8fafc;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.06) 0%, transparent 45%),
+    linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px;
+}
+
+body.light-theme-active .admin-system-health-panel,
+body.light-theme-active .admin-kpi-card,
+body.light-theme-active .admin-ai-intelligence-panel,
+body.light-theme-active .admin-map-panel,
+body.light-theme-active .admin-authority-perf-panel,
+body.light-theme-active .admin-duplicate-panel,
+body.light-theme-active .admin-action-center-panel,
+body.light-theme-active .admin-audit-log-panel {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+}
+
+body.light-theme-active .admin-main-heading {
+  background: linear-gradient(135deg, #0f172a 30%, #0284c7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.light-theme-active .admin-subheading {
+  color: #475569 !important;
+}
+
+body.light-theme-active .admin-kpi-value,
+body.light-theme-active .panel-title {
+  color: #0f172a !important;
+}
+
+body.light-theme-active .health-service-card,
+body.light-theme-active .ai-metric-card,
+body.light-theme-active .duplicate-stat-card,
+body.light-theme-active .timeline-item,
+body.light-theme-active .action-center-item {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.light-theme-active .service-name,
+body.light-theme-active .action-item-title,
+body.light-theme-active .timeline-text {
+  color: #0f172a !important;
+}
+
+body.light-theme-active .perf-table th,
+body.light-theme-active .audit-table th {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border-bottom-color: #cbd5e1 !important;
+}
+
+body.light-theme-active .perf-table td,
+body.light-theme-active .audit-table td {
+  border-bottom-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+

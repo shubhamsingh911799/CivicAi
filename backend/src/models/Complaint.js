@@ -35,8 +35,16 @@ const complaintSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['submitted', 'in_progress', 'resolved', 'escalated'],
+      enum: ['submitted', 'in_progress', 'resolved', 'escalated', 'duplicate'],
       default: 'submitted'
+    },
+    parentComplaintId: {
+      type: String,
+      default: null
+    },
+    duplicateCount: {
+      type: Number,
+      default: 0
     },
     priority: {
       type: String,

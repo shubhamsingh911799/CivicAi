@@ -1,17 +1,33 @@
 const mongoose = require('mongoose');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const seedDemoAccounts = require('../utils/seed_demo');
+
+let mongoMemoryServer = null;
 
 const connectDB = async () => {
   const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/civic_ai';
   try {
     const conn = await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 3000 // Timeout fast if local DB isn't running in Phase 1
+      serverSelectionTimeoutMS: 2000 // Fast failover to In-Memory DB if local mongod is offline
     });
-    console.log(`[MongoDB] Connected successfully: ${conn.connection.host}`);
+    console.log(`[MongoDB] Connected successfully to target database: ${conn.connection.host}`);
+    await seedDemoAccounts();
     return true;
   } catch (error) {
-    console.warn(`[MongoDB] Warning: Database connection offline or failed: ${error.message}`);
-    console.warn('[MongoDB] Note: Express server will continue running Phase 1 health endpoints.');
-    return false;
+    console.warn(`[MongoDB] Primary database connection offline (${error.message}).`);
+    console.log('[MongoDB] Initializing In-Memory MongoDB Server for seamless demonstration & local development...');
+    
+    try {
+      mongoMemoryServer = await MongoMemoryServer.create();
+      const inMemoryUri = mongoMemoryServer.getUri();
+      await mongoose.connect(inMemoryUri);
+      console.log('[MongoDB] In-Memory Database online and active!');
+      await seedDemoAccounts();
+      return true;
+    } catch (memError) {
+      console.error('[MongoDB] Critical: Failed to start In-Memory database:', memError.message);
+      return false;
+    }
   }
 };
 

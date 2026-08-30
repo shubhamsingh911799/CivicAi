@@ -1,0 +1,256 @@
+/* CivicAI My Reported Complaints Page Styles System */
+
+.complaints-page-viewport {
+  width: 100%;
+  min-height: calc(100vh - 72px);
+  background-color: var(--canvas-bg, #f8fafc);
+  margin: 0;
+  padding: 0;
+  position: relative;
+  box-sizing: border-box;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.complaints-bg-matrix {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.dark-theme-active .complaints-bg-matrix {
+  background-image: 
+    radial-gradient(rgba(56, 189, 248, 0.18) 1.2px, transparent 1.2px),
+    linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px, 36px 36px, 36px 36px;
+  opacity: 0.95;
+}
+
+.complaints-ambient-teal {
+  position: fixed;
+  top: -5%; left: 5%;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.12) 0%, transparent 65%);
+  pointer-events: none;
+  filter: blur(80px);
+  z-index: 0;
+}
+
+.complaints-ambient-blue {
+  position: fixed;
+  bottom: 5%; right: 5%;
+  width: 550px; height: 550px;
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.1) 0%, transparent 65%);
+  pointer-events: none;
+  filter: blur(80px);
+  z-index: 0;
+}
+
+.complaints-page-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  padding: 1.75rem 2.25rem 4rem 2.25rem;
+  box-sizing: border-box;
+}
+
+/* Header Action Row */
+.complaints-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.25rem;
+  flex-wrap: wrap;
+}
+
+.complaints-main-title {
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text-primary, #0b162c);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.4rem;
+}
+
+.complaints-main-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-secondary, #475569);
+  max-width: 650px;
+}
+
+.complaints-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.btn-map-toggle-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--card-border, #cbd5e1);
+  color: var(--text-primary, #0b162c);
+  padding: 0.55rem 1.15rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--card-shadow, 0 4px 12px rgba(15, 23, 42, 0.05));
+  transition: all 0.25s ease;
+}
+
+.btn-map-toggle-action:hover {
+  border-color: #0d9488;
+  color: #0d9488;
+}
+
+/* Filter Capsule Bar */
+.complaints-filter-pills-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.filter-pill-btn,
+.complaint-filter-pill {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--card-border, #cbd5e1);
+  color: var(--text-secondary, #475569);
+  padding: 0.45rem 1.1rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.filter-pill-btn:hover,
+.complaint-filter-pill:hover {
+  border-color: #0d9488;
+  color: #0d9488;
+}
+
+.filter-pill-btn.active,
+.complaint-filter-pill.active {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.3);
+}
+
+/* Map & Table Panels */
+.complaints-map-card,
+.complaints-gis-map-frame {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--card-border, #cbd5e1);
+  border-radius: 20px;
+  padding: 0.5rem;
+  box-shadow: var(--card-shadow, 0 10px 35px rgba(15, 23, 42, 0.05));
+  margin-bottom: 2.25rem;
+  overflow: hidden;
+}
+
+.complaints-glass-card,
+.complaints-table-card {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--card-border, #cbd5e1);
+  border-radius: 20px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--card-shadow, 0 10px 35px rgba(15, 23, 42, 0.05));
+}
+
+.complaints-custom-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.complaints-custom-table th {
+  text-align: left;
+  padding: 0.95rem 1rem;
+  font-size: 0.775rem;
+  font-weight: 800;
+  color: var(--text-muted, #64748b);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--card-border, #e2e8f0);
+}
+
+.complaints-custom-table td {
+  padding: 1.25rem 1rem;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--card-border, #e2e8f0);
+  vertical-align: middle;
+}
+
+.badge-status-pill.duplicate {
+  background: rgba(148, 163, 184, 0.15);
+  color: #64748b;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+/* DARK MODE OVERRIDES */
+body.dark-theme-active .complaints-page-viewport {
+  background-color: #050b16;
+  color: #f4f7fb;
+}
+
+body.dark-theme-active .complaints-main-title {
+  color: #ffffff;
+}
+
+body.dark-theme-active .complaints-main-subtitle {
+  color: #94a3b8;
+}
+
+body.dark-theme-active .filter-pill-btn,
+body.dark-theme-active .complaint-filter-pill {
+  background: rgba(7, 16, 31, 0.75);
+  border-color: rgba(56, 189, 248, 0.2);
+  color: #cbd5e1;
+}
+
+body.dark-theme-active .filter-pill-btn.active,
+body.dark-theme-active .complaint-filter-pill.active {
+  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+}
+
+body.dark-theme-active .complaints-map-card,
+body.dark-theme-active .complaints-gis-map-frame,
+body.dark-theme-active .complaints-glass-card,
+body.dark-theme-active .complaints-table-card {
+  background: rgba(13, 23, 40, 0.82);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(56, 189, 248, 0.08);
+}
+
+body.dark-theme-active .badge-status-pill.duplicate {
+  background: rgba(100, 116, 139, 0.25);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+@media (max-width: 768px) {
+  .complaints-page-viewport {
+    padding: 1.5rem 1rem 4rem 1rem;
+  }
+  .complaints-main-title {
+    font-size: 1.85rem;
+  }
+  .complaints-table-card,
+  .complaints-glass-card {
+    padding: 1.25rem;
+  }
+}

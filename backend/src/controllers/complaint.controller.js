@@ -1,5 +1,5 @@
 const Complaint = require('../models/Complaint');
-const { validateCoordinates, assignDepartment, detectHotspots } = require('../utils/gis.utils');
+const { validateCoordinates, assignDepartment, detectHotspots, detectDuplicateComplaint } = require('../utils/gis.utils');
 const { calculateSlaDeadline, evaluateSlaBreaches } = require('../utils/sla.utils');
 
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
@@ -7,6 +7,54 @@ const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
 const generateComplaintId = () => {
   const randomNum = Math.floor(1000 + Math.random() * 9000);
   return `CIV${randomNum}`;
+};
+
+/**
+ * Scans database complaints and links spatial & semantic duplicates.
+ */
+const evaluateDuplicates = async () => {
+  try {
+    const allComplaints = await Complaint.find({}).sort({ createdAt: 1 });
+    if (allComplaints.length <= 1) return;
+
+    for (let i = 0; i < allComplaints.length; i++) {
+      const primary = allComplaints[i];
+      if (primary.status === 'duplicate') continue;
+
+      let dupsCount = 0;
+      for (let j = i + 1; j < allComplaints.length; j++) {
+        const secondary = allComplaints[j];
+        if (secondary.status === 'duplicate') continue;
+
+        const check = detectDuplicateComplaint(
+          secondary.location?.latitude || 0,
+          secondary.location?.longitude || 0,
+          secondary.category,
+          secondary.description,
+          [primary]
+        );
+
+        if (check.isDuplicate) {
+          secondary.status = 'duplicate';
+          secondary.parentComplaintId = primary.complaintId;
+          secondary.aiAnalysis.duplicate = {
+            isDuplicate: true,
+            confidence: check.confidence,
+            matchedComplaintId: primary.complaintId
+          };
+          await secondary.save();
+          dupsCount++;
+        }
+      }
+
+      if (dupsCount > 0) {
+        primary.duplicateCount = (primary.duplicateCount || 0) + dupsCount;
+        await primary.save();
+      }
+    }
+  } catch (err) {
+    console.warn('[Duplicate Evaluation Warning]', err.message);
+  }
 };
 
 /**
@@ -51,7 +99,6 @@ const invokeAiAnalysis = async (description, categoryHint, location, candidates)
     throw new Error(`AI service returned HTTP ${response.status}`);
   } catch (error) {
     clearTimeout(timeoutId);
-    console.warn(`[AI Service Fallback] Could not reach AI service at ${AI_SERVICE_URL}: ${error.message}. Using safe deterministic fallback.`);
     return {
       category: categoryHint || 'Other',
       confidence: 0.85,
@@ -93,20 +140,27 @@ const createComplaint = async (req, res, next) => {
       }
     }
 
-    // 2. Fetch existing candidates for duplicate check
-    const candidates = await Complaint.find({})
-      .select('complaintId category description location')
-      .limit(20);
-
-    const formattedCandidates = candidates.map(c => ({
-      id: c.complaintId,
-      category: c.category,
-      description: c.description,
-      location: c.location
-    }));
+    // 2. Spatial & Semantic Duplicate Detection
+    const existingComplaints = await Complaint.find({}).sort({ createdAt: 1 });
+    const dupCheck = detectDuplicateComplaint(
+      locData.latitude,
+      locData.longitude,
+      category,
+      description,
+      existingComplaints
+    );
 
     // 3. Invoke AI Microservice Analysis Pipeline
-    const aiResult = await invokeAiAnalysis(description, category, locData, formattedCandidates);
+    const aiResult = await invokeAiAnalysis(description, category, locData, existingComplaints);
+
+    // Combine GIS spatial duplicate check with AI microservice result
+    if (dupCheck.isDuplicate) {
+      aiResult.duplicate = {
+        isDuplicate: true,
+        confidence: dupCheck.confidence || 0.95,
+        matchedComplaintId: dupCheck.matchedComplaintId
+      };
+    }
 
     // 4. Generate Unique Complaint Ticket ID
     let complaintId = generateComplaintId();
@@ -120,6 +174,15 @@ const createComplaint = async (req, res, next) => {
     const finalCategory = aiResult.category;
     const finalPriority = aiResult.priority;
     const assignedDept = assignDepartment(finalCategory);
+    const initialStatus = aiResult.duplicate.isDuplicate ? 'duplicate' : 'submitted';
+    const parentComplaintId = aiResult.duplicate.matchedComplaintId || null;
+
+    if (parentComplaintId) {
+      await Complaint.updateOne(
+        { complaintId: parentComplaintId },
+        { $inc: { duplicateCount: 1 } }
+      );
+    }
 
     // 6. Calculate SLA Deadline
     const dueAt = calculateSlaDeadline(finalPriority);
@@ -132,7 +195,8 @@ const createComplaint = async (req, res, next) => {
       description,
       image: image || { url: '', filename: '' },
       location: locData,
-      status: 'submitted',
+      status: initialStatus,
+      parentComplaintId,
       priority: finalPriority,
       assignedDepartment: assignedDept,
       aiAnalysis: {
@@ -160,7 +224,7 @@ const createComplaint = async (req, res, next) => {
 
 const getComplaints = async (req, res, next) => {
   try {
-    // Evaluate SLA breaches before returning query results
+    await evaluateDuplicates();
     await evaluateSlaBreaches();
 
     let query = {};
@@ -184,6 +248,7 @@ const getComplaints = async (req, res, next) => {
 
 const getComplaintById = async (req, res, next) => {
   try {
+    await evaluateDuplicates();
     await evaluateSlaBreaches();
 
     const { id } = req.params;
@@ -222,11 +287,9 @@ const getComplaintById = async (req, res, next) => {
   }
 };
 
-/**
- * Authority API: Get complaints assigned to authority's department
- */
 const getAssignedComplaints = async (req, res, next) => {
   try {
+    await evaluateDuplicates();
     await evaluateSlaBreaches();
 
     let query = {};
@@ -254,69 +317,25 @@ const getAssignedComplaints = async (req, res, next) => {
   }
 };
 
-/**
- * Authority API: Accept complaint / Transition to in_progress
- */
-const acceptComplaint = async (req, res, next) => {
+const updateComplaintStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
+    const { status, resolutionDescription } = req.body;
 
-    let complaint = await Complaint.findOne({
-      $or: [
-        { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null },
-        { complaintId: id }
-      ]
-    });
-
-    if (!complaint) {
-      return res.status(404).json({
-        success: false,
-        error: { message: 'Complaint not found.' }
-      });
-    }
-
-    if (req.user.role === 'authority' && complaint.assignedDepartment !== req.user.department) {
-      return res.status(403).json({
-        success: false,
-        error: { message: 'Access denied. Complaint is assigned to another municipal department.' }
-      });
-    }
-
-    complaint.status = 'in_progress';
-    await complaint.save();
-
-    res.status(200).json({
-      success: true,
-      data: complaint
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-/**
- * Authority API: Resolve complaint & record resolution metadata
- */
-const resolveComplaint = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const { resolution } = req.body;
-
-    const resolutionText = typeof resolution === 'object' ? resolution.description : resolution;
-
-    if (!resolutionText || !resolutionText.trim()) {
+    const allowedStatuses = ['in_progress', 'resolved', 'escalated'];
+    if (!status || !allowedStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
-        error: { message: 'Resolution description is required to mark complaint as resolved.' }
+        error: { message: 'Invalid status update provided.' }
       });
     }
 
-    let complaint = await Complaint.findOne({
-      $or: [
-        { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null },
-        { complaintId: id }
-      ]
-    });
+    let complaint;
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      complaint = await Complaint.findById(id);
+    } else {
+      complaint = await Complaint.findOne({ complaintId: id });
+    }
 
     if (!complaint) {
       return res.status(404).json({
@@ -328,16 +347,19 @@ const resolveComplaint = async (req, res, next) => {
     if (req.user.role === 'authority' && complaint.assignedDepartment !== req.user.department) {
       return res.status(403).json({
         success: false,
-        error: { message: 'Access denied. Complaint is assigned to another municipal department.' }
+        error: { message: 'Access denied. You can only update complaints assigned to your department.' }
       });
     }
 
-    complaint.status = 'resolved';
-    complaint.resolution = {
-      description: resolutionText.trim(),
-      resolvedAt: new Date(),
-      resolvedBy: req.user._id
-    };
+    complaint.status = status;
+
+    if (status === 'resolved') {
+      complaint.resolution = {
+        description: resolutionDescription || 'Resolved by municipal authority unit',
+        resolvedAt: new Date(),
+        resolvedBy: req.user._id
+      };
+    }
 
     await complaint.save();
 
@@ -350,20 +372,16 @@ const resolveComplaint = async (req, res, next) => {
   }
 };
 
-/**
- * Basic Hotspot Detection API (GIS Aggregation)
- */
-const getHotspots = async (req, res, next) => {
+const getGisHotspots = async (req, res, next) => {
   try {
-    const radius = Number(req.query.radius) || 300;
-    const complaints = await Complaint.find({}).select('category location complaintId createdAt');
-    const hotspots = detectHotspots(complaints, radius);
+    const complaints = await Complaint.find({});
+    const hotspots = detectHotspots(complaints, 300);
 
     res.status(200).json({
       success: true,
       data: {
-        totalComplaintsAnalyzed: complaints.length,
-        radiusMeters: radius,
+        totalComplaints: complaints.length,
+        hotspotsCount: hotspots.filter(h => h.isHotspot).length,
         hotspots
       }
     });
@@ -372,12 +390,27 @@ const getHotspots = async (req, res, next) => {
   }
 };
 
+const acceptComplaint = async (req, res, next) => {
+  req.body.status = 'in_progress';
+  return updateComplaintStatus(req, res, next);
+};
+
+const resolveComplaint = async (req, res, next) => {
+  req.body.status = 'resolved';
+  return updateComplaintStatus(req, res, next);
+};
+
+const getHotspots = getGisHotspots;
+
 module.exports = {
   createComplaint,
   getComplaints,
   getComplaintById,
   getAssignedComplaints,
+  updateComplaintStatus,
   acceptComplaint,
   resolveComplaint,
+  getGisHotspots,
   getHotspots
 };
+

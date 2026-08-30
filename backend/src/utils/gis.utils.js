@@ -115,9 +115,59 @@ const detectHotspots = (complaints, radiusMeters = 300) => {
   return hotspots;
 };
 
+/**
+ * GIS Spatial & Semantic Duplicate Detector.
+ * Checks if a newly reported issue is a duplicate of an existing active complaint.
+ */
+const detectDuplicateComplaint = (newLat, newLng, newCategory, newDesc, existingComplaints = []) => {
+  if (!newLat || !newLng || !existingComplaints || existingComplaints.length === 0) {
+    return { isDuplicate: false, confidence: 0, matchedComplaintId: null };
+  }
+
+  const cleanNewDesc = (newDesc || '').toLowerCase().trim();
+  const cleanNewCat = (newCategory || '').toLowerCase().trim();
+
+  for (const candidate of existingComplaints) {
+    if (candidate.status === 'duplicate') continue;
+
+    const candLat = candidate.location?.latitude || candidate.latitude || 0;
+    const candLng = candidate.location?.longitude || candidate.longitude || 0;
+    if (candLat === 0 && candLng === 0) continue;
+
+    const distMeters = haversineDistance(newLat, newLng, candLat, candLng);
+    const candCat = (candidate.category || '').toLowerCase().trim();
+    const candDesc = (candidate.description || '').toLowerCase().trim();
+
+    const isSameCategory = candCat === cleanNewCat ||
+      (candCat.includes('pothole') && cleanNewCat.includes('pothole')) ||
+      (candCat.includes('road') && cleanNewCat.includes('road')) ||
+      (candCat.includes('garbage') && cleanNewCat.includes('garbage')) ||
+      (candCat.includes('drain') && cleanNewCat.includes('drain'));
+
+    const isCloseProximity = distMeters <= 150;
+
+    const isTextMatch = cleanNewDesc.length > 3 && candDesc.length > 3 &&
+      (cleanNewDesc.includes(candDesc) || candDesc.includes(cleanNewDesc) || cleanNewDesc === candDesc);
+
+    if ((isCloseProximity && isSameCategory) || (isCloseProximity && isTextMatch)) {
+      const confidence = distMeters < 20 ? 0.98 : 0.90;
+      return {
+        isDuplicate: true,
+        confidence,
+        matchedComplaintId: candidate.complaintId || candidate.id,
+        matchedComplaint: candidate
+      };
+    }
+  }
+
+  return { isDuplicate: false, confidence: 0, matchedComplaintId: null };
+};
+
 module.exports = {
   validateCoordinates,
   assignDepartment,
   haversineDistance,
-  detectHotspots
+  detectHotspots,
+  detectDuplicateComplaint
 };
+

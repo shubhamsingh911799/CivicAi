@@ -12,6 +12,12 @@ const getAdminDashboard = async (req, res, next) => {
     const resolved = await Complaint.countDocuments({ status: 'resolved' });
     const escalated = await Complaint.countDocuments({ status: 'escalated' });
     const highPriority = await Complaint.countDocuments({ priority: 'high' });
+    const criticalPriority = await Complaint.countDocuments({ priority: 'critical' });
+    const duplicateCount = await Complaint.countDocuments({ status: 'duplicate' });
+
+    // User aggregation
+    const totalCitizens = await User.countDocuments({ role: 'citizen' });
+    const totalAuthorities = await User.countDocuments({ role: 'authority' });
 
     // Category aggregation
     const categoryAgg = await Complaint.aggregate([
@@ -47,7 +53,11 @@ const getAdminDashboard = async (req, res, next) => {
           inProgress,
           resolved,
           escalated,
-          highPriority
+          highPriority,
+          criticalPriority,
+          duplicateCount,
+          totalCitizens,
+          totalAuthorities
         },
         byCategory,
         byDepartment,
