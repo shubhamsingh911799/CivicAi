@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import civicaiLogo from '../assets/civicai-logo.webp';
 import './LoginPage.css';
 
 const LoginPage = () => {
@@ -74,7 +75,7 @@ const LoginPage = () => {
       {/* TOP HEADER - Integrated Official Logo & Team Attribution */}
       <header className="login-top-header">
         <div className="login-official-logo-pill">
-          <img src="/assets/civicai-logo.webp" alt="CivicAI Logo" className="login-logo-img" />
+          <img src={civicaiLogo} alt="CivicAI Logo" className="login-logo-img" />
           <div className="login-brand-tag">
             <span className="tag-dot" />
             <span>SMART CIVIC PLATFORM</span>
@@ -200,7 +201,7 @@ const LoginPage = () => {
           <div className="login-glass-panel">
             {/* Small Official Logo Header inside Login Panel */}
             <div className="login-card-logo-header">
-              <img src="/assets/civicai-logo.webp" alt="CivicAI Official Logo" className="login-card-logo-img" />
+              <img src={civicaiLogo} alt="CivicAI Official Logo" className="login-card-logo-img" />
             </div>
 
             <div className="login-form-header">

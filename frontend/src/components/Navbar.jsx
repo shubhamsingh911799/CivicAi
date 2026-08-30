@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getUnreadCount } from '../services/notificationService';
+import civicaiLogo from '../assets/civicai-logo.webp';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -106,7 +107,7 @@ const Navbar = () => {
         {/* BRAND LEFT */}
         <div className="navbar-brand-section">
           <Link to={getBrandDestination()} className="navbar-logo-link" onClick={() => setMobileMenuOpen(false)}>
-            <img src="/assets/civicai-logo.webp" alt="CivicAI Logo" className="navbar-logo-img" />
+            <img src={civicaiLogo} alt="CivicAI Logo" className="navbar-logo-img" />
           </Link>
           <div className="navbar-system-status">
             <span className="system-status-dot" />
