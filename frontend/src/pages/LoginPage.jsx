@@ -54,10 +54,28 @@ const LoginPage = () => {
     }
   };
 
-  const setDemoAccount = (demoEmail) => {
+  const setDemoAccount = async (demoEmail) => {
     setEmail(demoEmail);
     setPassword('CivicAI@2026');
     setIsRegisterMode(false);
+    setErrorMsg('');
+    setSubmitting(true);
+
+    try {
+      const user = await login(demoEmail, 'CivicAI@2026');
+      setSubmitting(false);
+
+      if (user.role === 'authority') {
+        navigate('/authority/dashboard', { replace: true });
+      } else if (user.role === 'admin') {
+        navigate('/admin/dashboard', { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
+    } catch (err) {
+      setSubmitting(false);
+      setErrorMsg(err.message || 'Authentication failed. Please check your credentials.');
+    }
   };
 
   return (

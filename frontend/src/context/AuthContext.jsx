@@ -22,10 +22,22 @@ export const AuthProvider = ({ children }) => {
           localStorage.setItem('civic_ai_user', JSON.stringify(userData));
         } catch (error) {
           console.warn('[AuthContext] Token validation failed:', error.message);
-          localStorage.removeItem('civic_ai_token');
-          localStorage.removeItem('civic_ai_user');
-          setToken(null);
-          setUser(null);
+          const savedUser = localStorage.getItem('civic_ai_user');
+          if (savedUser && (error.name === 'TypeError' || error.message?.toLowerCase().includes('fetch') || error.message?.toLowerCase().includes('network'))) {
+            try {
+              setUser(JSON.parse(savedUser));
+            } catch {
+              localStorage.removeItem('civic_ai_token');
+              localStorage.removeItem('civic_ai_user');
+              setToken(null);
+              setUser(null);
+            }
+          } else {
+            localStorage.removeItem('civic_ai_token');
+            localStorage.removeItem('civic_ai_user');
+            setToken(null);
+            setUser(null);
+          }
         }
       } else {
         setUser(null);
