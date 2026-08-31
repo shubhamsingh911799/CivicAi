@@ -2,14 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CivicAI — Smart Civic Issue Reporting Platform</title>
-    <!-- Leaflet OpenStreetMap CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <title>CivicAI — Redirecting...</title>
+    <script>
+      (function () {
+        var l = window.location;
+        var pathname = l.pathname;
+        var search = l.search;
+        var hash = l.hash;
+
+        var route = pathname.replace(/^\/[^\/]+/, '') || '/login';
+        var redirectUrl = l.protocol + '//' + l.host + l.pathname + '#/' + route.replace(/^\//, '') + search + hash;
+        l.replace(redirectUrl);
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
