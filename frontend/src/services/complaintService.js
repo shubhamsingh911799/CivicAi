@@ -4,27 +4,76 @@
 
 import { api } from './api';
 
-// Shared fallback report dataset if backend API is unreachable or empty
-export const SHARED_DEFAULT_REPORTS = [
-  {
-    id: 'CIV6421',
-    complaintId: 'CIV6421',
-    category: 'Pothole',
-    title: 'Pothole on Main Road',
-    description: 'road of my area is too much damaged',
-    location: {
-      latitude: 26.266656,
-      longitude: 78.216141,
-      address: 'Sector 12 Main Corridor, Gwalior'
-    },
-    latitude: 26.266656,
-    longitude: 78.216141,
-    status: 'submitted',
-    priority: 'high',
-    assignedDepartment: 'Roads & Public Works Department',
-    createdAt: '2026-08-30T12:00:00.000Z'
+// Shared fallback report dataset if backend API is unreachable or empty (Defaults to 0 active records)
+export const SHARED_DEFAULT_REPORTS = [];
+
+/**
+ * Standardized Department Resolver based on complaint category & details
+ */
+export function getDepartmentForCategory(category = '', title = '', description = '') {
+  const cat = (category || '').toLowerCase().trim();
+  const text = `${category} ${title} ${description}`.toLowerCase();
+
+  if (
+    cat === 'garbage' ||
+    cat === 'waterlogging' ||
+    cat.includes('sanitation') ||
+    cat.includes('waste') ||
+    cat.includes('drain') ||
+    cat.includes('sewage') ||
+    text.includes('garbage') ||
+    text.includes('waste') ||
+    text.includes('sanitation') ||
+    text.includes('waterlogging') ||
+    text.includes('drain') ||
+    text.includes('sewage')
+  ) {
+    return 'Solid Waste & Sanitation Department';
   }
-];
+
+  return 'Roads & Public Works Department';
+}
+
+/**
+ * Strict Department Matcher to segregate Roads and Sanitation complaints
+ */
+export function matchesDepartment(complaint, targetDept) {
+  if (!targetDept || targetDept === 'ALL') return true;
+  const reqDept = targetDept.toLowerCase();
+
+  const assignedDept = (complaint.assignedDepartment || complaint.dept || '').toLowerCase();
+  const cat = (complaint.category || '').toLowerCase();
+  const title = (complaint.title || '').toLowerCase();
+  const desc = (complaint.description || '').toLowerCase();
+
+  const isSanitationReport = (
+    assignedDept.includes('sanitation') ||
+    assignedDept.includes('waste') ||
+    cat.includes('garbage') ||
+    cat.includes('waste') ||
+    cat.includes('sanitation') ||
+    cat.includes('waterlogging') ||
+    cat.includes('drain') ||
+    cat.includes('sewage') ||
+    title.includes('garbage') ||
+    title.includes('waste') ||
+    title.includes('sanitation') ||
+    desc.includes('garbage') ||
+    desc.includes('waste') ||
+    desc.includes('sanitation')
+  );
+
+  if (reqDept.includes('sanitation') || reqDept.includes('waste')) {
+    return isSanitationReport;
+  }
+
+  if (reqDept.includes('road') || reqDept.includes('works')) {
+    return !isSanitationReport;
+  }
+
+  return true;
+}
+
 
 export function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
   const R = 6371000;

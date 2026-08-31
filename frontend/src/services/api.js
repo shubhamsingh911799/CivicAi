@@ -119,7 +119,19 @@ function createFallbackUser(email, name = null) {
   };
 }
 
+import { getDepartmentForCategory, matchesDepartment } from './complaintService';
+
 const LOCAL_COMPLAINTS_KEY = 'civic_ai_local_complaints';
+
+export function resetLocalComplaints() {
+  try {
+    localStorage.removeItem(LOCAL_COMPLAINTS_KEY);
+    invalidateApiCache();
+  } catch (err) {
+    console.warn('Error resetting local complaints:', err);
+  }
+}
+
 function getLocalComplaints() {
   try {
     const raw = localStorage.getItem(LOCAL_COMPLAINTS_KEY);
@@ -127,26 +139,7 @@ function getLocalComplaints() {
   } catch (err) {
     console.warn('Error reading local complaints:', err);
   }
-  return [
-    {
-      id: 'CIV6421',
-      complaintId: 'CIV6421',
-      category: 'Pothole',
-      title: 'Pothole on Main Road',
-      description: 'Road of my area is damaged and causing traffic issues.',
-      location: {
-        latitude: 26.266656,
-        longitude: 78.216141,
-        address: 'Sector 12 Main Corridor, Gwalior'
-      },
-      latitude: 26.266656,
-      longitude: 78.216141,
-      status: 'submitted',
-      priority: 'HIGH',
-      assignedDepartment: 'Roads & Public Works Department',
-      createdAt: '2026-08-30T12:00:00.000Z'
-    }
-  ];
+  return [];
 }
 
 function saveLocalComplaints(list) {
@@ -157,9 +150,11 @@ function saveLocalComplaints(list) {
   }
 }
 
+
 export const api = {
   // Auth APIs
   async register(name, email, password) {
+    resetLocalComplaints();
     try {
       const res = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
@@ -188,6 +183,7 @@ export const api = {
   },
 
   async login(email, password) {
+    resetLocalComplaints();
     try {
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
@@ -253,6 +249,7 @@ export const api = {
         console.warn('[API Client] Backend unreachable. Persisting complaint locally.');
         const current = getLocalComplaints();
         const newId = `CIV${Math.floor(1000 + Math.random() * 9000)}`;
+        const assignedDept = payload.assignedDepartment || getDepartmentForCategory(payload.category, payload.title, payload.description);
         const newComplaint = {
           id: newId,
           complaintId: newId,
@@ -264,7 +261,7 @@ export const api = {
           longitude: payload.location?.longitude || 78.216141,
           status: 'submitted',
           priority: payload.priority || 'HIGH',
-          assignedDepartment: payload.assignedDepartment || 'Roads & Public Works Department',
+          assignedDepartment: assignedDept,
           createdAt: new Date().toISOString()
         };
         const updated = [newComplaint, ...current];
@@ -323,7 +320,11 @@ export const api = {
 
   // Authority APIs
   async getAssignedComplaints(options = {}) {
-    const cacheKey = 'GET_/complaints/assigned';
+    const savedUserRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('civic_ai_user') : null;
+    const savedUser = savedUserRaw ? JSON.parse(savedUserRaw) : null;
+    const reqDept = options.department || savedUser?.department;
+
+    const cacheKey = `GET_/complaints/assigned_${reqDept || 'all'}`;
     const cached = getCachedData(cacheKey);
     if (cached) return cached;
 
@@ -335,11 +336,12 @@ export const api = {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error?.message || 'Failed to fetch assigned complaints');
-      setCachedData(cacheKey, data.data);
-      return data.data;
+      const list = (data.data || []).filter(c => matchesDepartment(c, reqDept));
+      setCachedData(cacheKey, list);
+      return list;
     } catch (err) {
       if (isNetworkError(err)) {
-        const list = getLocalComplaints();
+        const list = getLocalComplaints().filter(c => matchesDepartment(c, reqDept));
         setCachedData(cacheKey, list);
         return list;
       }

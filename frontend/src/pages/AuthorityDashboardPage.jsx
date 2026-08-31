@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import { matchesDepartment } from '../services/complaintService';
 import AuthorityMapView from '../components/AuthorityMapView';
 import ReportDetailDrawer from '../components/ReportDetailDrawer';
 import CreateAssignmentModal from '../components/CreateAssignmentModal';
@@ -384,9 +385,10 @@ const AuthorityDashboardPage = () => {
     const fetchAssignedData = async () => {
       setLoading(true);
       try {
-        const data = await api.getAssignedComplaints({ signal: controller.signal });
+        const data = await api.getAssignedComplaints({ signal: controller.signal, department: activeDept });
         if (data && Array.isArray(data)) {
-          setComplaints(data.map(normalizeReportItem));
+          const deptFiltered = data.filter(item => matchesDepartment(item, activeDept));
+          setComplaints(deptFiltered.map(normalizeReportItem));
         } else {
           setComplaints([]);
         }

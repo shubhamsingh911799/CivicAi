@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { api } from '../services/api';
+import { api, resetLocalComplaints } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -29,12 +29,14 @@ export const AuthProvider = ({ children }) => {
             } catch {
               localStorage.removeItem('civic_ai_token');
               localStorage.removeItem('civic_ai_user');
+              resetLocalComplaints();
               setToken(null);
               setUser(null);
             }
           } else {
             localStorage.removeItem('civic_ai_token');
             localStorage.removeItem('civic_ai_user');
+            resetLocalComplaints();
             setToken(null);
             setUser(null);
           }
@@ -50,6 +52,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = useCallback(async (email, password) => {
+    resetLocalComplaints();
     const data = await api.login(email, password);
     setToken(data.token);
     setUser(data.user);
@@ -57,6 +60,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const register = useCallback(async (name, email, password) => {
+    resetLocalComplaints();
     const data = await api.register(name, email, password);
     setToken(data.token);
     setUser(data.user);
@@ -66,6 +70,7 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(() => {
     localStorage.removeItem('civic_ai_token');
     localStorage.removeItem('civic_ai_user');
+    resetLocalComplaints();
     setToken(null);
     setUser(null);
   }, []);

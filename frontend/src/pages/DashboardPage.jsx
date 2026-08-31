@@ -43,10 +43,10 @@ const DashboardPage = () => {
   const [locating, setLocating] = useState(false);
 
   const [stats, setStats] = useState({
-    totalSubmitted: 1,
+    totalSubmitted: 0,
     resolved: 0,
     inProgress: 0,
-    avgTime: '2.4 Days'
+    avgTime: '0 Days'
   });
 
   useEffect(() => {
@@ -54,7 +54,7 @@ const DashboardPage = () => {
     async function loadDashboardData() {
       try {
         const data = await getSharedComplaints({ signal: controller.signal });
-        setComplaints(data);
+        setComplaints(data || []);
 
         if (data && data.length > 0) {
           // Set map center to first report coordinates
@@ -73,6 +73,14 @@ const DashboardPage = () => {
             resolved,
             inProgress,
             avgTime: '2.4 Days'
+          });
+        } else {
+          setStats({
+            totalSubmitted: 0,
+            submitted: 0,
+            resolved: 0,
+            inProgress: 0,
+            avgTime: '0 Days'
           });
         }
       } catch (err) {

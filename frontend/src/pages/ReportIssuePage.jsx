@@ -6,6 +6,8 @@ import { addNotification } from '../services/notificationService';
 import { ErrorAlert } from '../components/UIState';
 import './ReportIssuePage.css';
 
+import { getDepartmentForCategory } from '../services/complaintService';
+
 const ReportIssuePage = () => {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -145,9 +147,12 @@ const ReportIssuePage = () => {
     setLoading(true);
     setErrorMsg('');
 
+    const assignedDept = getDepartmentForCategory(category, category, description);
+
     const payload = {
       category,
       description,
+      assignedDepartment: assignedDept,
       image: {
         filename: imageFile ? imageFile.name : 'pothole_evidence.jpg',
         url: imagePreview || ''
@@ -162,7 +167,8 @@ const ReportIssuePage = () => {
     try {
       const response = await api.createComplaint(payload);
       const cId = response?.complaintId || response?.id || `CIV${Math.floor(1000 + Math.random() * 9000)}`;
-      const dept = response?.assignedDepartment || (category === 'Pothole' ? 'Roads & Public Works Department' : 'Solid Waste & Sanitation Department');
+      const dept = response?.assignedDepartment || assignedDept;
+
       addNotification({
         title: 'Report Submitted Successfully',
         desc: `Your report ${cId} (${category}) has been submitted and registered in Sector 12.`,
