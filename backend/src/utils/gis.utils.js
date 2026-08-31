@@ -30,15 +30,20 @@ const validateCoordinates = (latitude, longitude) => {
  * Deterministically routes civic issue category to responsible municipal department.
  */
 const assignDepartment = (category) => {
-  const departmentMap = {
-    Pothole: 'Roads & Public Works Department',
-    Garbage: 'Solid Waste & Sanitation Department',
-    Waterlogging: 'Drainage & Stormwater Department',
-    Streetlight: 'Electrical & Public Lighting Department',
-    Other: 'General Civic Services Department'
-  };
+  const cat = (category || '').toLowerCase().trim();
+  if (
+    cat === 'garbage' ||
+    cat === 'waterlogging' ||
+    cat === 'drainage' ||
+    cat.includes('sanitation') ||
+    cat.includes('waste') ||
+    cat.includes('drain') ||
+    cat.includes('sewage')
+  ) {
+    return 'Solid Waste & Sanitation Department';
+  }
 
-  return departmentMap[category] || 'General Civic Services Department';
+  return 'Roads & Public Works Department';
 };
 
 /**

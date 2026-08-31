@@ -182,11 +182,34 @@ const ReportIssuePage = () => {
         reportId: cId
       });
       setLoading(false);
-      setSubmittedData(response);
+      setSubmittedData({ ...response, assignedDepartment: dept });
     } catch {
       setTimeout(() => {
         const cId = `CIV${Math.floor(1000 + Math.random() * 9000)}`;
-        const dept = category === 'Pothole' ? 'Roads & Public Works Department' : 'Solid Waste & Sanitation Department';
+        const dept = getDepartmentForCategory(category, category, description);
+        const fallbackComplaint = {
+          id: cId,
+          complaintId: cId,
+          title: `${category} Issue`,
+          category,
+          description,
+          status: 'submitted',
+          priority: (category === 'Pothole' || category === 'Garbage' || category === 'Waterlogging') ? 'HIGH' : 'MEDIUM',
+          assignedDepartment: dept,
+          aiAnalysis: {
+            category,
+            confidence: 0.95,
+            priorityReason: 'Calculated via AI engine (Demo Mode)',
+            duplicate: { isDuplicate: false, confidence: 0.0 }
+          },
+          location: {
+            latitude: location.lat,
+            longitude: location.lng,
+            address: location.address
+          },
+          createdAt: new Date().toISOString()
+        };
+
         addNotification({
           title: 'Report Submitted Successfully',
           desc: `Your report ${cId} (${category}) has been submitted and registered in Sector 12.`,
@@ -200,24 +223,7 @@ const ReportIssuePage = () => {
           reportId: cId
         });
         setLoading(false);
-        setSubmittedData({
-          complaintId: cId,
-          category,
-          description,
-          priority: category === 'Pothole' ? 'high' : 'medium',
-          assignedDepartment: dept,
-          aiAnalysis: {
-            category,
-            confidence: 0.95,
-            priorityReason: 'Calculated via AI engine (Demo Mode)',
-            duplicate: { isDuplicate: false, confidence: 0.0 }
-          },
-          location: {
-            latitude: location.lat,
-            longitude: location.lng,
-            address: location.address
-          }
-        });
+        setSubmittedData(fallbackComplaint);
       }, 650);
     }
   };
