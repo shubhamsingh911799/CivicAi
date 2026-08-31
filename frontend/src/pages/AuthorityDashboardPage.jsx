@@ -298,6 +298,13 @@ const AuthorityDashboardPage = () => {
     user?.department || department || 'Roads & Public Works Department'
   );
 
+  useEffect(() => {
+    const targetDept = user?.department || department;
+    if (targetDept) {
+      setActiveDept(targetDept);
+    }
+  }, [user?.department, department]);
+
   const isSanitation = activeDept.toLowerCase().includes('sanitation') || activeDept.toLowerCase().includes('waste');
 
   const [complaints, setComplaints] = useState([]);
