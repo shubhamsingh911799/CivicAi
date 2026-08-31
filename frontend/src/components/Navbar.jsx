@@ -8,7 +8,7 @@ import './Navbar.css';
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, role, department, logout } = useAuth();
+  const { user, isAuthenticated, role, department, logout, clearSessionData } = useAuth();
   const isLoginPage = location.pathname === '/login';
 
   const [theme, setTheme] = React.useState(() => localStorage.getItem('civic_theme') || 'dark');
@@ -247,6 +247,15 @@ const Navbar = () => {
                   {role === 'authority' ? (department || 'Authority') : role === 'admin' ? 'Admin' : 'Citizen'}
                 </span>
               </div>
+              <button
+                type="button"
+                className="navbar-logout-btn desktop-logout-btn"
+                onClick={(e) => { e.stopPropagation(); clearSessionData(); }}
+                title="Reset active complaints store to 0"
+                style={{ background: 'rgba(239, 68, 68, 0.1)', borderColor: 'rgba(239, 68, 68, 0.3)', color: '#f87171' }}
+              >
+                <span>Reset (0)</span>
+              </button>
               <button
                 type="button"
                 className="navbar-logout-btn desktop-logout-btn"

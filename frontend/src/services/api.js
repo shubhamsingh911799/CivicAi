@@ -154,7 +154,6 @@ function saveLocalComplaints(list) {
 export const api = {
   // Auth APIs
   async register(name, email, password) {
-    resetLocalComplaints();
     try {
       const res = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
@@ -183,7 +182,6 @@ export const api = {
   },
 
   async login(email, password) {
-    resetLocalComplaints();
     try {
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',

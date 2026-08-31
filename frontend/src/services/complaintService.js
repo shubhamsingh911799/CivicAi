@@ -198,7 +198,7 @@ export function processDuplicates(rawReports = []) {
 export async function getSharedComplaints(options = {}) {
   try {
     const rawData = await api.getComplaints(options);
-    if (rawData && Array.isArray(rawData) && rawData.length > 0) {
+    if (rawData && Array.isArray(rawData)) {
       return processDuplicates(rawData);
     }
   } catch (err) {

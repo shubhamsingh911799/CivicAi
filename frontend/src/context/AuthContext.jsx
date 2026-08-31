@@ -52,7 +52,6 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = useCallback(async (email, password) => {
-    resetLocalComplaints();
     const data = await api.login(email, password);
     setToken(data.token);
     setUser(data.user);
@@ -60,7 +59,6 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const register = useCallback(async (name, email, password) => {
-    resetLocalComplaints();
     const data = await api.register(name, email, password);
     setToken(data.token);
     setUser(data.user);
@@ -70,9 +68,14 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(() => {
     localStorage.removeItem('civic_ai_token');
     localStorage.removeItem('civic_ai_user');
-    resetLocalComplaints();
     setToken(null);
     setUser(null);
+  }, []);
+
+  const clearSessionData = useCallback(() => {
+    resetLocalComplaints();
+    localStorage.removeItem('civic_ai_notifications');
+    window.location.reload();
   }, []);
 
   const value = useMemo(() => ({
@@ -84,8 +87,9 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     register,
-    logout
-  }), [user, token, loading, login, register, logout]);
+    logout,
+    clearSessionData
+  }), [user, token, loading, login, register, logout, clearSessionData]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
