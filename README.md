@@ -3,7 +3,61 @@
 > **SIH Problem Statement PS 18** — Smart Civic Issue Reporting Platform (Theme: Smart Governance)
 
 CivicAI is an AI-powered platform designed to streamline civic complaint management. Citizens can report infrastructure issues (such as potholes, streetlights, garbage, water leakage) with photos, descriptions, and GPS locations. The system automatically classifies issues using AI, assigns priority scores, detects duplicates, routes complaints to responsible municipal departments, monitors SLAs, and enables escalation when necessary.
+---
 
+## 📌 Problem Statement
+
+Urban civic issues such as potholes, damaged streetlights, garbage accumulation, and water leakage are often reported through fragmented and manual channels. This makes complaint classification, department assignment, tracking, and timely resolution difficult.
+
+The challenge is to build a smart civic issue reporting platform that can automate complaint processing and improve transparency, accountability, and response time.
+
+---
+
+## 💡 Solution
+
+CivicAI provides a centralized platform where citizens can report civic issues using text, images, and location data.
+
+The platform uses AI-assisted classification, priority assessment, duplicate detection, GIS-based location handling, department routing, SLA monitoring, and escalation workflows to streamline the complete complaint lifecycle.
+
+---
+
+## ✨ Key Features
+
+- 📸 Civic issue reporting with image and description
+- 📍 GPS & OpenStreetMap-based location capture
+- 🤖 AI-assisted issue classification
+- 🚨 Priority assessment
+- 🔎 Duplicate complaint detection
+- 🏢 Automatic department routing
+- ⏱️ SLA monitoring and escalation
+- 👤 Citizen complaint tracking
+- 🏛️ Authority portal
+- 📊 Admin dashboard and analytics
+- 🗺️ GIS-based complaint visualization
+- 🔐 Role-based authentication
+
+---
+
+## 🔄 How It Works
+
+```text
+Citizen Reports Issue
+        ↓
+Image + Description + Location
+        ↓
+AI Classification & Priority
+        ↓
+Duplicate Detection
+        ↓
+Department Routing
+        ↓
+Authority Receives Complaint
+        ↓
+SLA Monitoring
+        ↓
+Resolution / Escalation
+        ↓
+Citizen Tracks Status
 ---
 
 ## 🏛️ System Architecture
