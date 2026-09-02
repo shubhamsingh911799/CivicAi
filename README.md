@@ -59,7 +59,35 @@ Resolution / Escalation
         ↓
 Citizen Tracks Status
 ---
+---
 
+## 🌐 Live Demo
+
+🔗 **Live Website:**  https://shubhamsingh911799.github.io/CivicAi/
+
+The live platform demonstrates the complete CivicAI workflow from issue reporting to authority resolution and admin monitoring.
+
+### 🔑 Demo Login
+
+**Citizen Portal**
+- Email: `citizen@civic.ai`
+- Password: `CivicAI@2026`
+
+**Roads Authority Portal**
+- Email: `roads.authority@civic.ai`
+- Password: `CivicAI@2026`
+
+**Sanitation Authority Portal**
+- Email: `sanitation.authority@civic.ai`
+- Password: `CivicAI@2026`
+
+**Admin Control Center**
+- Email: `admin@civic.ai`
+- Password: `CivicAI@2026`
+
+> ⚠️ These credentials are intended only for the SIH demo environment. Never commit real passwords, API keys, database credentials, JWT secrets, or other production secrets to GitHub.
+
+---
 ## 🏛️ System Architecture
 
 ```text
